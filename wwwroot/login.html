@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>התחברות</title>
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <!--
+    טופס התחברות.
+    ה-UI לא בודק שום דבר בעצמו – שולח ל-/auth/login, והשרת מחליט.
+    השדות direction=auto נקבעים ב-CSS (ltr לשמות וסיסמאות).
+  -->
+  <main>
+    <h1>התחברות</h1>
+
+    <form id="loginForm" novalidate>
+      <label for="username">שם משתמש</label>
+      <input type="text" id="username" name="username" autocomplete="username" required>
+
+      <label for="password">סיסמה</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+      <button type="submit" id="submitBtn">התחברות</button>
+      <p class="error" id="error"></p>
+    </form>
+
+    <p class="nav">אין לך חשבון? <a href="/register.html">הרשמה</a></p>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('loginForm');
+      const errorEl = document.getElementById('error');
+      const btn = document.getElementById('submitBtn');
+
+      // אחרי הרשמה מוצלחת register.html מפנה לכאן עם ?registered=1.
+      if (new URLSearchParams(window.location.search).get('registered') === '1') {
+        errorEl.textContent = 'ההרשמה בוצעה בהצלחה. נא להתחבר.';
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault(); // לא לשלוח POST רגיל של טופס – אנו שולחים JSON דרך fetch
+        errorEl.textContent = '';
+        btn.disabled = true;
+
+        try {
+          const res = await Api.fetch('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              userName: document.getElementById('username').value,
+              password: document.getElementById('password').value
+            })
+          }, false); // false – אין טעם לנסות refresh על נתיב login
+
+          if (res.ok) {
+            const data = await res.json();
+            // שמירת האסימון בזיכרון בלבד (Api עושה זאת).
+            Api.setAccessToken(data.accessToken);
+            // מעבר ללוח הבקרה.
+            window.location.replace('/dashboard.html');
+            return;
+          }
+
+          // לא מבדילים בין "משתמש לא קיים" ל"סיסמה שגויה" – כדי לא לחשוף
+          // אילו שמות משתמש קיימים. השרת כבר מחזיר הודעה כללית.
+          if (res.status === 401) {
+            errorEl.textContent = 'שם משתמש או סיסמה שגויים.';
+          } else if (res.status === 400) {
+            errorEl.textContent = 'נא למלא שם משתמש וסיסמה.';
+          } else {
+            errorEl.textContent = 'שגיאה בהתחברות (' + res.status + ').';
+          }
+        } catch (err) {
+          errorEl.textContent = 'שגיאת רשת – נסה שוב.';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

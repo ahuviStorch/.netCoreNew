@@ -1,168 +1,109 @@
-using System.Text.Json;
 using SweetBakery.Interfaces;
 using SweetBakery.Models;
 
 namespace SweetBakery.Services;
 
+/// <summary>
+/// שירות ניהול מוצרים. הוסב לשימוש ב-<see cref="IJsonFileStore{T}"/> הגנרי,
+/// כדי שיהיה מנגנון אחד לכתיבה אטומית ולנעילה – במקום כתיבה ישירה עם File.WriteAllText.
+/// </summary>
+/// <remarks>
+/// חשוב: ההתנהגות שהלקוח רואה לא השתנתה – אותם נתיבים, אותם קודי סטטוס,
+/// אותו מבנה Product. השינוי הוא פנימי בלבד (אחסון בטוח יותר).
+///
+/// הקובץ: App_Data/products.json (הנתיב מגיע מ-Storage:DataFolder בקונפיגורציה).
+/// </remarks>
 public class ProductService : IProductService
 {
-    private readonly string _filePath;
+    private readonly IJsonFileStore<Product> _store;
 
-    public ProductService(IWebHostEnvironment env)
+    /// <summary>יוצר את השירות מעל ה-store המוזרק.</summary>
+    public ProductService(IJsonFileStore<Product> store)
     {
-        _filePath = Path.Combine(
-            env.ContentRootPath,
-            "Data",
-            "products.json"
-        );
+        _store = store;
     }
 
-    // private List<Product> ReadProducts()
-    // {
-    //     if (!File.Exists(_filePath))
-    //     {
-    //         return new List<Product>();
-    //     }
-
-    //     string json = File.ReadAllText(_filePath);
-
-    //     return JsonSerializer.Deserialize<List<Product>>(json)
-    //            ?? new List<Product>();
-    // }
-    private List<Product> ReadProducts()
-{
-    Console.WriteLine("Looking for file: " + _filePath);
-
-    if (!File.Exists(_filePath))
-    {
-        Console.WriteLine("FILE NOT FOUND!");
-        return new List<Product>();
-    }
-
-    Console.WriteLine("FILE FOUND!");
-
-    string json = File.ReadAllText(_filePath);
-
-    Console.WriteLine("JSON content: " + json);
-
-    return JsonSerializer.Deserialize<List<Product>>(json)
-           ?? new List<Product>();
-}
-
-    private void SaveProducts(List<Product> products)
-    {
-        var options = new JsonSerializerOptions
-        {
-            WriteIndented = true
-        };
-
-        string json = JsonSerializer.Serialize(products, options);
-
-        File.WriteAllText(_filePath, json);
-    }
-
+    /// <inheritdoc />
     public List<Product> GetAll()
     {
-        return ReadProducts();
+        // קריאה סינכרונית נדרשת כי ה-interface הקיים סינכרוני (לא לשנות חוזה של CRUD).
+        // ה-blocking על Task מתוך store אסינכרוני הוא מקובל כאן – אין deadlock
+        // כי ה-store לא תלוי ב-SynchronizationContext (שרת ASP.NET Core אין בו context כזה).
+        return _store.ReadAllAsync().GetAwaiter().GetResult().ToList();
     }
 
+    /// <inheritdoc />
     public Product? GetById(int id)
     {
-        var products = ReadProducts();
-
-        foreach (var product in products)
-        {
-            if (product.Id == id)
-            {
-                return product;
-            }
-        }
-
-        return null;
+        return GetAll().FirstOrDefault(p => p.Id == id);
     }
 
+    /// <inheritdoc />
     public List<Product> GetByCategory(string category)
     {
-        var products = ReadProducts();
-
-        var result = new List<Product>();
-
-        foreach (var product in products)
-        {
-            if (string.Equals(
-                product.Category,
-                category,
-                StringComparison.OrdinalIgnoreCase))
-            {
-                result.Add(product);
-            }
-        }
-
-        return result;
+        // השוואה case-insensitive נשמרה מהגרסה הקודמת – התנהגות זהה.
+        return GetAll()
+            .Where(p => string.Equals(p.Category, category, StringComparison.OrdinalIgnoreCase))
+            .ToList();
     }
 
+    /// <inheritdoc />
     public Product Add(Product product)
     {
-        var products = ReadProducts();
+        Product? created = null;
 
-        int maxId = 0;
-
-        foreach (var item in products)
+        // הוספה אטומית: חישוב ה-Max Id וההוספה קורים תחת אותה נעילה,
+        // כך ששני POST מקבילים לא יקבלו את אותו Id.
+        _store.UpdateAsync(current =>
         {
-            if (item.Id > maxId)
-            {
-                maxId = item.Id;
-            }
-        }
+            int maxId = current.Count == 0 ? 0 : current.Max(p => p.Id);
+            product.Id = maxId + 1;
+            created = product;
+            return current.Append(product);
+        }).GetAwaiter().GetResult();
 
-        product.Id = maxId + 1;
-
-        products.Add(product);
-
-        SaveProducts(products);
-
-        return product;
+        // created תמיד ימולא אם לא נזרקה שגיאה.
+        return created!;
     }
 
+    /// <inheritdoc />
     public bool Update(int id, Product updatedProduct)
     {
-        var products = ReadProducts();
+        bool found = false;
 
-        foreach (var product in products)
+        _store.UpdateAsync(current =>
         {
-            if (product.Id == id)
-            {
-                product.Name = updatedProduct.Name;
-                product.Category = updatedProduct.Category;
-                product.Price = updatedProduct.Price;
-                product.QuantityInStock =
-                    updatedProduct.QuantityInStock;
+            var list = current.ToList();
+            int index = list.FindIndex(p => p.Id == id);
+            if (index < 0) return list;
 
-                SaveProducts(products);
+            found = true;
+            list[index].Name = updatedProduct.Name;
+            list[index].Category = updatedProduct.Category;
+            list[index].Price = updatedProduct.Price;
+            list[index].QuantityInStock = updatedProduct.QuantityInStock;
+            return list;
+        }).GetAwaiter().GetResult();
 
-                return true;
-            }
-        }
-
-        return false;
+        return found;
     }
 
+    /// <inheritdoc />
     public bool Delete(int id)
     {
-        var products = ReadProducts();
+        bool found = false;
 
-        for (int i = 0; i < products.Count; i++)
+        _store.UpdateAsync(current =>
         {
-            if (products[i].Id == id)
-            {
-                products.RemoveAt(i);
+            var list = current.ToList();
+            int index = list.FindIndex(p => p.Id == id);
+            if (index < 0) return list;
 
-                SaveProducts(products);
+            found = true;
+            list.RemoveAt(index);
+            return list;
+        }).GetAwaiter().GetResult();
 
-                return true;
-            }
-        }
-
-        return false;
+        return found;
     }
 }

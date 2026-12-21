@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מדריך לימוד – צד השרת ב-ASP.NET Core (SweetBakery)</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1c2333; --muted:#5b6478;
+    --line:#dde3ee; --accent:#2d5bd7; --accent-soft:#e8eefc;
+    --ok:#1f7a4d; --ok-soft:#e6f5ec; --warn:#9a6a00; --warn-soft:#fdf3d8;
+    --bad:#a3262a; --bad-soft:#fbe9ea; --code-bg:#0f172a; --code-ink:#e6edf7;
+    --mono:"Cascadia Mono","Consolas","Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:16px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header.hero{background:linear-gradient(135deg,#1b2a5c,#2d5bd7);color:#fff;padding:46px 0 38px}
+  header.hero h1{margin:0 0 8px;font-size:30px}
+  header.hero p{margin:0;opacity:.92;max-width:820px}
+  .layout{display:grid;grid-template-columns:250px 1fr;gap:28px;margin-top:28px;align-items:start}
+  nav.toc{position:sticky;top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;max-height:calc(100vh - 28px);overflow:auto}
+  nav.toc h2{font-size:15px;margin:0 0 8px;color:var(--muted)}
+  nav.toc ol{margin:0;padding:0 18px 0 0}
+  nav.toc li{margin:4px 0}
+  nav.toc a{color:var(--ink);text-decoration:none;font-size:14px}
+  nav.toc a:hover{color:var(--accent);text-decoration:underline}
+  main{min-width:0}
+  section.topic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px;margin-bottom:24px}
+  section.topic > h2{margin-top:0;font-size:23px;border-bottom:2px solid var(--accent-soft);padding-bottom:8px}
+  h3{font-size:18px;margin:22px 0 8px}
+  h4{font-size:16px;margin:16px 0 6px;color:var(--muted)}
+  p{margin:8px 0}
+  code.inline{font-family:var(--mono);background:#eef2f9;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:14px;direction:ltr;display:inline-block}
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;overflow:auto;direction:ltr;text-align:left;font-family:var(--mono);font-size:13.5px;line-height:1.6;margin:10px 0}
+  pre .cm{color:#8fa3c0}
+  pre .kw{color:#7fb4ff}
+  pre .st{color:#f0c674}
+  pre .at{color:#9be3a8}
+  pre .nu{color:#f2a65a}
+  .file{display:inline-block;font-family:var(--mono);font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 8px;margin:2px 0;direction:ltr}
+  .callout{border-radius:10px;padding:12px 14px;margin:12px 0;border-right:5px solid}
+  .callout b{display:block;margin-bottom:2px}
+  .c-info{background:var(--accent-soft);border-color:var(--accent)}
+  .c-ok{background:var(--ok-soft);border-color:var(--ok)}
+  .c-warn{background:var(--warn-soft);border-color:var(--warn)}
+  .c-bad{background:var(--bad-soft);border-color:var(--bad)}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+  th{background:#f0f4fb}
+  td code,th code{font-family:var(--mono);direction:ltr;display:inline-block;font-size:13px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcff}
+  .card h4{margin-top:0;color:var(--accent)}
+  details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:#fbfcff}
+  details summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+  .steps li{counter-increment:s;position:relative;padding:8px 44px 8px 0;margin:6px 0;background:#fbfcff;border:1px solid var(--line);border-radius:8px}
+  .steps li::before{content:counter(s);position:absolute;right:10px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:24px;font-size:13px;font-weight:700}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600}
+  .p-ok{background:var(--ok-soft);color:var(--ok)}
+  .p-bad{background:var(--bad-soft);color:var(--bad)}
+  .p-warn{background:var(--warn-soft);color:var(--warn)}
+  .lab{border:2px solid var(--accent);border-radius:12px;padding:16px;background:#fbfcff;margin:14px 0}
+  .lab .controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .lab button{font-family:inherit;font-size:14px;padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+  .lab button:hover{background:var(--accent-soft)}
+  .lab button.primary{background:var(--accent);color:#fff}
+  .lab select{font-family:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1px solid var(--line)}
+  .pipe{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+  .pipe .node{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;transition:.2s}
+  .pipe .node.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px rgba(45,91,215,.15)}
+  .pipe .node.done{opacity:.55}
+  .pipe .node.pass{border-color:var(--ok);background:var(--ok-soft)}
+  .pipe .node.stop{border-color:var(--bad);background:var(--bad-soft)}
+  .lab .log{font-family:var(--mono);font-size:13px;background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:10px 12px;min-height:48px;direction:rtl;text-align:right;white-space:pre-wrap}
+  .lab .log .l-ok{color:#9be3a8}
+  .lab .log .l-bad{color:#ff9c9c}
+  .lab .log .l-info{color:#9fc3ff}
+  svg text{font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+  .svgbox{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fbfcff;padding:8px;margin:12px 0}
+  .muted{color:var(--muted)}
+  .small{font-size:13.5px}
+  footer{color:var(--muted);font-size:13.5px;padding:20px 0 40px;text-align:center}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>מדריך לימוד: איך בנוי צד השרת של SweetBakery</h1>
+    <p>מסמך לימוד עצמאי (ללא אינטרנט) שעובר על כל קובץ בצד השרת, שורה אחר שורה, עם דגש על <b>Middleware</b>, <b>הרשאות</b>, <b>אימות JWT</b> ו<b>התחברות עם Google / GitHub</b>. כל קטע קוד כאן הוא ציטוט מהפרויקט שלך.</p>
+  </div>
+</header>
+
+<div class="wrap layout">
+
+<nav class="toc">
+  <h2>תוכן העניינים</h2>
+  <ol>
+    <li><a href="#s0">מפת הפרויקט</a></li>
+    <li><a href="#s1">Program.cs – צינור הבקשה</a></li>
+    <li><a href="#s2">Middleware – לעומק + מעבדה</a></li>
+    <li><a href="#s3">DI ו-Extensions</a></li>
+    <li><a href="#s4">שכבת הנתונים (JSON)</a></li>
+    <li><a href="#s5">מודלים ו-DTOs</a></li>
+    <li><a href="#s6">סיסמאות (PBKDF2)</a></li>
+    <li><a href="#s7">JWT – יצירה ואימות</a></li>
+    <li><a href="#s8">Refresh Token ו-Cookie</a></li>
+    <li><a href="#s9">הרשאות (Policies)</a></li>
+    <li><a href="#s10">AuthController – כל endpoint</a></li>
+    <li><a href="#s11">ProductsController והרשאות</a></li>
+    <li><a href="#s12">צד הלקוח (api.js)</a></li>
+    <li><a href="#s13">התחברות עם Google / GitHub</a></li>
+    <li><a href="#s14">שאלות חזרה</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============ 0 ============ -->
+<section class="topic" id="s0">
+  <h2>0. מפת הפרויקט – מי עושה מה</h2>
+  <p>לפני שנכנסים לשורות, חשוב לראות את התמונה הגדולה. בקשת HTTP נכנסת לשרת ועוברת "צינור" (Pipeline) של שכבות:</p>
+  <div class="svgbox">
+  <svg viewBox="0 0 900 150" width="100%" height="150" role="img" aria-label="זרימת בקשה">
+    <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2d5bd7"/></marker></defs>
+    <rect x="10" y="45" width="110" height="60" rx="10" fill="#e8eefc" stroke="#2d5bd7"/>
+    <text x="65" y="80" text-anchor="middle" font-size="14" fill="#1c2333">דפדפן</text>
+    <line x1="120" y1="75" x2="160" y2="75" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="160" y="45" width="130" height="60" rx="10" fill="#fff" stroke="#2d5bd7"/>
+    <text x="225" y="70" text-anchor="middle" font-size="13">ErrorHandling</text>
+    <text x="225" y="88" text-anchor="middle" font-size="11" fill="#5b6478">Middleware</text>
+    <line x1="290" y1="75" x2="330" y2="75" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="330" y="45" width="130" height="60" rx="10" fill="#fff" stroke="#2d5bd7"/>
+    <text x="395" y="70" text-anchor="middle" font-size="13">RequestLogging</text>
+    <text x="395" y="88" text-anchor="middle" font-size="11" fill="#5b6478">Middleware</text>
+    <line x1="460" y1="75" x2="500" y2="75" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="500" y="45" width="120" height="60" rx="10" fill="#fff" stroke="#2d5bd7"/>
+    <text x="560" y="70" text-anchor="middle" font-size="13">StaticFiles</text>
+    <text x="560" y="88" text-anchor="middle" font-size="11" fill="#5b6478">wwwroot</text>
+    <line x1="620" y1="75" x2="660" y2="75" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="660" y="45" width="120" height="60" rx="10" fill="#fff" stroke="#2d5bd7"/>
+    <text x="720" y="70" text-anchor="middle" font-size="13">AuthN + AuthZ</text>
+    <text x="720" y="88" text-anchor="middle" font-size="11" fill="#5b6478">JWT + Policies</text>
+    <line x1="780" y1="75" x2="820" y2="75" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="820" y="45" width="70" height="60" rx="10" fill="#e6f5ec" stroke="#1f7a4d"/>
+    <text x="855" y="80" text-anchor="middle" font-size="13">Controller</text>
+  </svg>
+  </div>
+
+  <table>
+    <tr><th>תיקייה</th><th>תפקיד</th></tr>
+    <tr><td><code>Program.cs</code></td><td>נקודת הכניסה – בונה את האפליקציה, מסדר את ה-Middleware לפי סדר, מפעיל seed.</td></tr>
+    <tr><td><code>Extensions/</code></td><td>מתודות הרחבה שמפשטות את Program.cs (רישום שירותים, אימות, middleware, seed).</td></tr>
+    <tr><td><code>Middleware/</code></td><td>שכבות שרצות על כל בקשה: טיפול בשגיאות, לוג בקשות.</td></tr>
+    <tr><td><code>Security/</code></td><td>JWT, סיסמאות, refresh tokens, policies והרשאות.</td></tr>
+    <tr><td><code>Data/</code></td><td>אחסון בקבצי JSON (store גנרי + repositories).</td></tr>
+    <tr><td><code>Interfaces/</code></td><td>חוזים (interfaces) שמאפשרים DI ובדיקות.</td></tr>
+    <tr><td><code>Models/</code></td><td>ישויות (User, RefreshToken, Product) ו-DTOs.</td></tr>
+    <tr><td><code>Controllers/</code></td><td>נקודות קצה HTTP: AuthController, ProductsController.</td></tr>
+    <tr><td><code>Services/</code></td><td>לוגיקה עסקית של מוצרים (ProductService).</td></tr>
+    <tr><td><code>wwwroot/</code></td><td>קבצים סטטיים: HTML, CSS, JS.</td></tr>
+    <tr><td><code>App_Data/</code></td><td>קבצי JSON של הנתונים (מחוץ ל-wwwroot – לא נגישים מהדפדפן).</td></tr>
+  </table>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="topic" id="s1">
+  <h2>1. Program.cs – צינור הבקשה שורה אחר שורה</h2>
+  <span class="file">Program.cs</span>
+  <pre><span class="kw">using</span> SweetBakery.Extensions;
+<span class="kw">using</span> SweetBakery.Middleware;
+
+<span class="kw">var</span> builder = WebApplication.CreateBuilder(args);
+builder.Services.AddApplicationServices(builder.Configuration);
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+<span class="kw">var</span> app = builder.Build();
+app.UseErrorHandling();
+app.UseMiddleware&lt;RequestLoggingMiddleware&gt;();
+<span class="kw">if</span> (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+<span class="kw">await</span> app.SeedUsersAsync();
+app.Run();</pre>
+
+  <h3>שורה-שורה</h3>
+  <table>
+    <tr><th>שורה</th><th>מה היא עושה</th></tr>
+    <tr><td><code>WebApplication.CreateBuilder(args)</code></td><td>יוצר בונה שמכיל את ה-<b>DI Container</b> (מכולת השירותים), את ה-Configuration (appsettings + משתני סביבה) ואת ה-Environment.</td></tr>
+    <tr><td><code>AddApplicationServices(builder.Configuration)</code></td><td>קריאה למתודת ההרחבה שלנו (ראו פרק 3) – רושמת controllers, JWT, repositories, services.</td></tr>
+    <tr><td><code>AddEndpointsApiExplorer()</code></td><td>מאפשר ל-Swagger לגלות את ה-endpoints.</td></tr>
+    <tr><td><code>AddSwaggerGen()</code></td><td>מוסיף את מחולל ה-Swagger (ממשק תיעוד/בדיקה).</td></tr>
+    <tr><td><code>builder.Build()</code></td><td>בונה את ה-<code>WebApplication</code> – כאן נקבעים השירותים.</td></tr>
+    <tr><td><code>app.UseErrorHandling()</code></td><td>רושם את <code>ErrorHandlingMiddleware</code> <b>ראשון</b> – כדי לתפוס כל חריגה משכבות פנימיות.</td></tr>
+    <tr><td><code>app.UseMiddleware&lt;RequestLoggingMiddleware&gt;()</code></td><td>רושם לוג בקשות.</td></tr>
+    <tr><td><code>UseSwagger / UseSwaggerUI</code></td><td>רק בסביבת Development – לא חושפים תיעוד ב-production.</td></tr>
+    <tr><td><code>UseDefaultFiles()</code></td><td>מאפשר שירות של <code>index.html</code> בכתובת השורש.</td></tr>
+    <tr><td><code>UseStaticFiles()</code></td><td>מגיש קבצים מ-<code>wwwroot</code> (HTML/CSS/JS). <b>לא</b> מגיש את <code>App_Data</code> כי הוא מחוץ ל-wwwroot.</td></tr>
+    <tr><td><code>UseAuthentication()</code></td><td>מפענח את ה-JWT מה-header <code>Authorization</code> ובונה <code>HttpContext.User</code>.</td></tr>
+    <tr><td><code>UseAuthorization()</code></td><td>בודק את ה-Policies של ה-endpoint (למשל <code>ClearanceLevel1</code> על <code>GET /api/products</code>).</td></tr>
+    <tr><td><code>MapControllers()</code></td><td>מחבר את ה-Controllers לכתובות (routes).</td></tr>
+    <tr><td><code>SeedUsersAsync()</code></td><td>אם <code>users.json</code> ריק – יוצר את משתמשי ברירת המחדל (רק בהרצה ראשונה).</td></tr>
+    <tr><td><code>app.Run()</code></td><td>מתחיל להאזין לבקשות.</td></tr>
+  </table>
+
+  <div class="callout c-bad">
+    <b>כלל ברזל: סדר ה-Middleware</b>
+    <code>UseAuthentication</code> חייב לבוא <b>לפני</b> <code>UseAuthorization</code>. אם לא – ה-authorization לא רואה משתמש מחובר, וכל בקשה מוגנת תיכשל ב-401.
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="topic" id="s2">
+  <h2>2. Middleware – לעומק + מעבדה אינטראקטיבית</h2>
+  <p><b>מה זה Middleware?</b> זו פונקציה שרצה על כל בקשה, מקבלת <code>HttpContext</code> ואת <code>RequestDelegate next</code> (השכבה הבאה). היא יכולה:</p>
+  <ul>
+    <li>לעשות משהו <b>לפני</b> <code>await next(context)</code> (למשל לרשום את הבקשה).</li>
+    <li>לעצור את הבקשה ולא לקרוא ל-next (למשל להחזיר 401).</li>
+    <li>לעשות משהו <b>אחרי</b> <code>await next(context)</code> (למשל לרשום את הסטטוס).</li>
+  </ul>
+  <p>המבנה הזה נקרא "סנדוויץ'" (Onion / Pipeline). כל middleware עוטף את הבא אחריו.</p>
+
+  <h3>2.1 ErrorHandlingMiddleware</h3>
+  <span class="file">Middleware/ErrorHandlingMiddleware.cs</span>
+  <pre><span class="kw">public class</span> ErrorHandlingMiddleware
+{
+    <span class="kw">private readonly</span> RequestDelegate _next;
+    <span class="kw">public</span> ErrorHandlingMiddleware(RequestDelegate next) { _next = next; }
+
+    <span class="kw">public async</span> Task Invoke(HttpContext context)
+    {
+        <span class="kw">try</span> { <span class="kw">await</span> _next(context); }
+        <span class="kw">catch</span> (Exception ex)
+        {
+            Console.WriteLine(<span class="st">"ERROR: "</span> + ex.Message);
+            <span class="kw">if</span> (context.Response.HasStarted) <span class="kw">throw</span>;
+            context.Response.Clear();
+            context.Response.StatusCode = 500;
+            context.Response.ContentType = <span class="st">"application/json"</span>;
+            <span class="kw">var</span> body = <span class="kw">new</span> { error = <span class="st">"Internal server error"</span>, status = 500 };
+            <span class="kw">await</span> context.Response.WriteAsJsonAsync(body);
+        }
+    }
+}</pre>
+  <ul>
+    <li><code>try { await _next(context); }</code> – מפעיל את שאר הצינור.</li>
+    <li><code>catch</code> – אם משהו זרק חריגה, תופס אותה.</li>
+    <li><code>if (HasStarted) throw</code> – אם כבר התחלנו לכתוב תשובה, אי אפשר לשנות סטטוס; זורקים הלאה.</li>
+    <li>מחזיר JSON אחיד עם 500 – לא חושף פרטי שגיאה פנימיים ללקוח.</li>
+  </ul>
+
+  <h3>2.2 RequestLoggingMiddleware</h3>
+  <span class="file">Middleware/RequestLoggingMiddleware.cs</span>
+  <pre><span class="kw">public class</span> RequestLoggingMiddleware
+{
+    <span class="kw">private readonly</span> RequestDelegate _next;
+    <span class="kw">public</span> RequestLoggingMiddleware(RequestDelegate next) { _next = next; }
+
+    <span class="kw">public async</span> Task InvokeAsync(HttpContext context)
+    {
+        Console.WriteLine($<span class="st">"Request: {context.Request.Method} {context.Request.Path}"</span>);
+        <span class="kw">await</span> _next(context);
+        Console.WriteLine($<span class="st">"Response status: {context.Response.StatusCode}"</span>);
+    }
+}</pre>
+  <p>רואה את הבקשה <b>לפני</b> ואת הסטטוס <b>אחרי</b> – בדיוק ה"סנדוויץ'".</p>
+
+  <h3>2.3 ExceptionHandlingMiddleware – קיים אבל לא רשום</h3>
+  <div class="callout c-warn">
+    <b>שימו לב</b>
+    יש קובץ <code>Middleware/ExceptionHandlingMiddleware.cs</code> עם לוגיקה דומה (משתמש ב-<code>ILogger</code> ומחזיר <code>{ message = "An unexpected server error occurred" }</code>), אבל הוא <b>לא נרשם</b> ב-Program.cs. כלומר הוא לא רץ. זה מעין "גרסה חלופית" או שארית מפיתוח. אם תרצי להשתמש בו – מחליפים את <code>UseErrorHandling()</code> ברישום שלו.
+  </div>
+
+  <h3>2.4 המעבדה: עקוב אחרי בקשה בצינור</h3>
+  <p>בחרי תרחיש ולחצי "צעד". המעבדה מדמה את סדר השכבות בדיוק כמו ב-Program.cs.</p>
+  <div class="lab" id="pipelineLab">
+    <div class="controls">
+      <select id="scenario">
+        <option value="public">GET /login.html (קובץ סטטי)</option>
+        <option value="noauth">GET /auth/me בלי טוקן</option>
+        <option value="user">GET /api/products עם טוקן role=user, clearance=1</option>
+        <option value="agent">POST /api/products עם טוקן role=agent</option>
+        <option value="admin">DELETE /api/products/1 עם טוקן role=admin</option>
+        <option value="badclear">GET /api/products עם טוקן role=user, clearance=1 אבל נדרש ClearanceLevel2 (מדגים 403)</option>
+      </select>
+      <button id="stepBtn" class="primary">צעד הבא</button>
+      <button id="resetBtn">איפוס</button>
+    </div>
+    <div class="pipe" id="pipe"></div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <script>
+  (function(){
+    var nodes = [
+      {id:'err', label:'ErrorHandlingMiddleware – try { next }'},
+      {id:'log', label:'RequestLoggingMiddleware – רושם בקשה'},
+      {id:'static', label:'UseStaticFiles – האם זה קובץ ב-wwwroot?'},
+      {id:'authn', label:'UseAuthentication – מפענח JWT (אם יש)'},
+      {id:'authz', label:'UseAuthorization – בודק Policy'},
+      {id:'ctrl', label:'MapControllers – מגיע ל-Controller'}
+    ];
+    var scenarios = {
+      public:{title:'GET /login.html', steps:[
+        {n:'err', s:'done', m:'נכנס ל-try, ממשיך הלאה'},
+        {n:'log', s:'done', m:'Request: GET /login.html'},
+        {n:'static', s:'pass', m:'נמצא קובץ ב-wwwroot → מוחזר 200. הצינור נעצר כאן (לא מגיעים ל-auth).'}
+      ]},
+      noauth:{title:'GET /auth/me בלי Authorization', steps:[
+        {n:'err', s:'done', m:'ממשיך'},
+        {n:'log', s:'done', m:'Request: GET /auth/me'},
+        {n:'static', s:'done', m:'לא קובץ סטטי, ממשיך'},
+        {n:'authn', s:'done', m:'אין header Authorization → User לא מאומת'},
+        {n:'authz', s:'stop', m:'[Authorize] דורש משתמש מאומת → 401 (OnChallenge)'}
+      ]},
+      user:{title:'GET /api/products (role=user, clearance=1)', steps:[
+        {n:'err', s:'done', m:'ממשיך'},
+        {n:'log', s:'done', m:'Request: GET /api/products'},
+        {n:'static', s:'done', m:'לא קובץ סטטי'},
+        {n:'authn', s:'done', m:'JWT תקין → User עם role=user, clearance_level=1'},
+        {n:'authz', s:'pass', m:'Policy ClearanceLevel1: clearance 1 ≥ 1 → מותר'},
+        {n:'ctrl', s:'pass', m:'ProductsController.GetAll → 200 עם רשימת מוצרים'}
+      ]},
+      agent:{title:'POST /api/products (role=agent)', steps:[
+        {n:'err', s:'done', m:'ממשיך'},
+        {n:'log', s:'done', m:'Request: POST /api/products'},
+        {n:'static', s:'done', m:'לא קובץ סטטי'},
+        {n:'authn', s:'done', m:'JWT תקין → User עם role=agent'},
+        {n:'authz', s:'pass', m:'Policy Agent: role in {agent, admin} → מותר'},
+        {n:'ctrl', s:'pass', m:'ProductsController.Add → 201 Created'}
+      ]},
+      admin:{title:'DELETE /api/products/1 (role=admin)', steps:[
+        {n:'err', s:'done', m:'ממשיך'},
+        {n:'log', s:'done', m:'Request: DELETE /api/products/1'},
+        {n:'static', s:'done', m:'לא קובץ סטטי'},
+        {n:'authn', s:'done', m:'JWT תקין → User עם role=admin'},
+        {n:'authz', s:'pass', m:'Policy Admin: role=admin → מותר'},
+        {n:'ctrl', s:'pass', m:'ProductsController.Delete → 204 No Content'}
+      ]},
+      badclear:{title:'דוגמה ל-403: GET /api/products עם role=user, clearance=1 אם ה-endpoint היה דורש ClearanceLevel2 (בפרויקט כרגע GET /api/products דורש ClearanceLevel1)', steps:[
+        {n:'err', s:'done', m:'ממשיך'},
+        {n:'log', s:'done', m:'Request: GET /api/products'},
+        {n:'static', s:'done', m:'לא קובץ סטטי'},
+        {n:'authn', s:'done', m:'JWT תקין → User עם role=user, clearance_level=1'},
+        {n:'authz', s:'stop', m:'Policy ClearanceLevel2: clearance 1 < 2 → 403 Forbidden (OnForbidden)'}
+      ]}
+    };
+    var pipe = document.getElementById('pipe');
+    var log = document.getElementById('log');
+    var sel = document.getElementById('scenario');
+    var idx = 0, current = null;
+
+    function buildPipe(){
+      pipe.innerHTML = '';
+      nodes.forEach(function(n){
+        var d = document.createElement('div');
+        d.className = 'node';
+        d.id = 'node-' + n.id;
+        d.textContent = n.label;
+        pipe.appendChild(d);
+      });
+    }
+    function reset(){
+      idx = 0; current = scenarios[sel.value];
+      buildPipe();
+      log.innerHTML = '<span class="l-info">תרחיש: ' + current.title + '</span>';
+    }
+    function step(){
+      if(!current) reset();
+      if(idx >= current.steps.length){ log.innerHTML += '\n<span class="l-info">הסתיים.</span>'; return; }
+      var st = current.steps[idx++];
+      var el = document.getElementById('node-' + st.n);
+      if(el){ el.classList.remove('active'); el.classList.add(st.s); }
+      var cls = st.s === 'pass' ? 'l-ok' : (st.s === 'stop' ? 'l-bad' : 'l-info');
+      log.innerHTML += '\n<span class="' + cls + '">[' + st.n + '] ' + st.m + '</span>';
+    }
+    sel.addEventListener('change', reset);
+    document.getElementById('stepBtn').addEventListener('click', step);
+    document.getElementById('resetBtn').addEventListener('click', reset);
+    reset();
+  })();
+  </script>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="topic" id="s3">
+  <h2>3. DI ו-Extensions – איך שירותים נרשמים</h2>
+  <p><b>Dependency Injection (DI)</b> = במקום ש-Class ייצור בעצמו את התלויות שלו (<code>new</code>), הוא מקבל אותן ב-constructor, וה-DI Container מספק אותן. זה מאפשר החלפה, בדיקות וניהול חיים (lifetime).</p>
+
+  <h3>3.1 ServiceCollectionExtensions.AddApplicationServices</h3>
+  <span class="file">Extensions/ServiceCollectionExtensions.cs</span>
+  <pre><span class="kw">public static</span> IServiceCollection AddApplicationServices(
+    <span class="kw">this</span> IServiceCollection services, IConfiguration configuration)
+{
+    services.AddControllers();
+
+    <span class="kw">var</span> jwtSettings = configuration.GetSection(JwtSettings.SectionName).Get&lt;JwtSettings&gt;();
+    <span class="kw">if</span> (jwtSettings <span class="kw">is null</span>) <span class="kw">throw new</span> InvalidOperationException(<span class="st">"סעיף Jwt חסר ב-appsettings.json."</span>);
+    jwtSettings.ValidateOrThrow();
+
+    services.Configure&lt;JwtSettings&gt;(configuration.GetSection(JwtSettings.SectionName));
+    services.AddSingleton(jwtSettings);
+    services.AddSingleton&lt;ITokenService, TokenService&gt;();
+    services.AddSingleton&lt;IRefreshTokenService, RefreshTokenService&gt;();
+    services.AddJwtAuthentication(jwtSettings);
+
+    services.AddScoped&lt;IProductService, ProductService&gt;();
+
+    services.AddSingleton&lt;IJsonFileStore&lt;User&gt;&gt;(sp =&gt; <span class="kw">new</span> JsonFileStore&lt;User&gt;(
+        sp.GetRequiredService&lt;IConfiguration&gt;(),
+        sp.GetRequiredService&lt;IWebHostEnvironment&gt;(),
+        sp.GetRequiredService&lt;ILogger&lt;JsonFileStore&lt;User&gt;&gt;&gt;(),
+        fileName: <span class="st">"users.json"</span>));
+    services.AddSingleton&lt;IUsersRepository, UsersRepository&gt;();
+
+    services.AddSingleton&lt;IJsonFileStore&lt;RefreshToken&gt;&gt;(sp =&gt; <span class="kw">new</span> JsonFileStore&lt;RefreshToken&gt;(
+        sp.GetRequiredService&lt;IConfiguration&gt;(),
+        sp.GetRequiredService&lt;IWebHostEnvironment&gt;(),
+        sp.GetRequiredService&lt;ILogger&lt;JsonFileStore&lt;RefreshToken&gt;&gt;&gt;(),
+        fileName: <span class="st">"refresh-tokens.json"</span>));
+    services.AddSingleton&lt;IRefreshTokenRepository, RefreshTokenRepository&gt;();
+
+    services.AddSingleton&lt;IJsonFileStore&lt;Product&gt;&gt;(sp =&gt; <span class="kw">new</span> JsonFileStore&lt;Product&gt;(
+        sp.GetRequiredService&lt;IConfiguration&gt;(),
+        sp.GetRequiredService&lt;IWebHostEnvironment&gt;(),
+        sp.GetRequiredService&lt;ILogger&lt;JsonFileStore&lt;Product&gt;&gt;&gt;(),
+        fileName: <span class="st">"products.json"</span>));
+
+    <span class="kw">return</span> services;
+}</pre>
+
+  <h4>מושגי מפתח</h4>
+  <table>
+    <tr><th>מושג</th><th>הסבר</th></tr>
+    <tr><td><code>AddSingleton</code></td><td>מופע אחד לכל חיי האפליקציה. מתאים ל-store (כי ה-lock חייב להיות משותף) ול-services חסרי מצב.</td></tr>
+    <tr><td><code>AddScoped</code></td><td>מופע אחד לכל בקשה. מתאים ל-ProductService (אין לו מצב).</td></tr>
+    <tr><td><code>AddTransient</code></td><td>מופע חדש בכל בקשה/בקשה. לא בשימוש כאן.</td></tr>
+    <tr><td><code>Configure&lt;T&gt;</code></td><td>מקשר את סעיף ה-configuration ל-<code>IOptions&lt;T&gt;</code>.</td></tr>
+    <tr><td><code>sp =&gt; new ...</code></td><td>Factory: כי <code>AddSingleton&lt;T&gt;()</code> לא תומך בסוג גנרי פתוח (<code>JsonFileStore&lt;&gt;</code>) – לכן רושמים סגור לכל סוג.</td></tr>
+  </table>
+
+  <div class="callout c-info">
+    <b>למה קוראים ל-ValidateOrThrow מיד?</b>
+    אם ה-JWT key הוא placeholder או קצר מ-32 בייט – האפליקציה נכשלת מיד בהפעלה (fail-fast), ולא באמצע בקשה. זו הגנה מפני הפעלה עם מפתח לא מאובטח.
+  </div>
+
+  <h3>3.2 WebApplicationExtensions.SeedUsersAsync</h3>
+  <span class="file">Extensions/WebApplicationExtensions.cs</span>
+  <pre><span class="kw">public static async</span> Task SeedUsersAsync(<span class="kw">this</span> WebApplication app)
+{
+    <span class="kw">using var</span> scope = app.Services.CreateScope();
+    <span class="kw">var</span> users = scope.ServiceProvider.GetRequiredService&lt;IUsersRepository&gt;();
+    <span class="kw">var</span> logger = scope.ServiceProvider
+        .GetRequiredService&lt;ILoggerFactory&gt;().CreateLogger(<span class="st">"SweetBakery.Seed"</span>);
+
+    <span class="kw">try</span>
+    {
+        <span class="kw">var</span> created = <span class="kw">await</span> users.SeedIfEmptyAsync();
+        <span class="kw">if</span> (created.Count == 0) <span class="kw">return</span>;
+
+        logger.LogInformation(<span class="st">"נוצרו משתמשי ברירת המחדל (הרצה ראשונה בלבד):"</span>);
+        <span class="kw">foreach</span> (<span class="kw">var</span> (userName, password) <span class="kw">in</span> created)
+            logger.LogInformation(<span class="st">"שם משתמש: {UserName}   סיסמה: {Password}"</span>, userName, password);
+
+        logger.LogWarning(<span class="st">"⚠️  אלו סיסמאות בדיקה – החלף אותן לפני production."</span>);
+    }
+    <span class="kw">catch</span> (Exception ex)
+    {
+        logger.LogError(ex, <span class="st">"נכשל ה-seed של משתמשים – האפליקציה מופסת."</span>);
+        <span class="kw">throw</span>;
+    }
+}</pre>
+  <ul>
+    <li><code>CreateScope()</code> – יוצר "סקופ" זמני כי <code>SeedUsersAsync</code> רץ מחוץ לבקשה.</li>
+    <li><code>SeedIfEmptyAsync()</code> – אם <code>users.json</code> לא ריק, מחזיר רשימה ריקה ולא עושה כלום.</li>
+    <li>הסיסמאות מודפסות ללוג <b>רק בהרצה הראשונה</b> – לא נשמרות בשום מקום.</li>
+  </ul>
+
+  <h3>3.3 MiddlewareExtensions</h3>
+  <span class="file">Extensions/MiddlewareExtensions.cs</span>
+  <pre><span class="kw">public static</span> IApplicationBuilder UseErrorHandling(<span class="kw">this</span> IApplicationBuilder app)
+    =&gt; app.UseMiddleware&lt;ErrorHandlingMiddleware&gt;();</pre>
+  <p>מתודת הרחבה קטנה שנותנת שם קריא לרישום ה-middleware.</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="topic" id="s4">
+  <h2>4. שכבת הנתונים – JSON File Store</h2>
+  <h3>4.1 JsonDefaults</h3>
+  <span class="file">Data/JsonDefaults.cs</span>
+  <pre><span class="kw">public static class</span> JsonDefaults
+{
+    <span class="kw">public static readonly</span> JsonSerializerOptions Options = <span class="kw">new</span>()
+    {
+        WriteIndented = <span class="kw">true</span>,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = <span class="kw">true</span>,
+        Converters = { <span class="kw">new</span> JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
+    };
+}</pre>
+  <ul>
+    <li><code>WriteIndented</code> – JSON קריא.</li>
+    <li><code>CamelCase</code> – <code>UserName</code> נשמר כ-<code>userName</code>.</li>
+    <li><code>JsonStringEnumConverter</code> – <code>UserRole.Admin</code> נשמר כ-<code>"admin"</code> ולא כמספר.</li>
+  </ul>
+
+  <h3>4.2 JsonFileStore&lt;T&gt; – הלב של האחסון</h3>
+  <span class="file">Data/JsonFileStore.cs</span>
+  <pre><span class="kw">public sealed class</span> JsonFileStore&lt;T&gt; : IJsonFileStore&lt;T&gt; <span class="kw">where</span> T : <span class="kw">class</span>
+{
+    <span class="kw">private readonly string</span> _filePath;
+    <span class="kw">private readonly</span> SemaphoreSlim _writeLock = <span class="kw">new</span>(1, 1);
+    <span class="kw">private readonly</span> ILogger&lt;JsonFileStore&lt;T&gt;&gt; _logger;
+
+    <span class="kw">public</span> JsonFileStore(IConfiguration configuration, IWebHostEnvironment env,
+        ILogger&lt;JsonFileStore&lt;T&gt;&gt; logger, <span class="kw">string</span> fileName)
+    {
+        _logger = logger;
+        <span class="kw">string</span> folder = configuration[<span class="st">"Storage:DataFolder"</span>] ?? <span class="st">"App_Data"</span>;
+        <span class="kw">string</span> absoluteFolder = Path.IsPathRooted(folder)
+            ? folder : Path.Combine(env.ContentRootPath, folder);
+        Directory.CreateDirectory(absoluteFolder);
+        _filePath = Path.Combine(absoluteFolder, fileName);
+    }
+
+    <span class="kw">public async</span> Task&lt;IReadOnlyList&lt;T&gt;&gt; ReadAllAsync(CancellationToken ct = <span class="kw">default</span>)
+    {
+        <span class="kw">if</span> (!File.Exists(_filePath)) <span class="kw">return</span> Array.Empty&lt;T&gt;();
+        <span class="kw">await using var</span> stream = <span class="kw">new</span> FileStream(_filePath, FileMode.Open, FileAccess.Read,
+            FileShare.Read, 4096, useAsync: <span class="kw">true</span>);
+        <span class="kw">return await</span> JsonSerializer.DeserializeAsync&lt;List&lt;T&gt;&gt;(stream, JsonDefaults.Options, ct)
+               ?? <span class="kw">new</span> List&lt;T&gt;();
+    }
+
+    <span class="kw">public async</span> Task&lt;IReadOnlyList&lt;T&gt;&gt; WriteAllAsync(IEnumerable&lt;T&gt; items, CancellationToken ct = <span class="kw">default</span>)
+    {
+        <span class="kw">await</span> _writeLock.WaitAsync(ct);
+        <span class="kw">try</span> { <span class="kw">return await</span> WriteUnlockedAsync(items, ct); }
+        <span class="kw">finally</span> { _writeLock.Release(); }
+    }
+
+    <span class="kw">public async</span> Task&lt;IReadOnlyList&lt;T&gt;&gt; UpdateAsync(
+        Func&lt;IReadOnlyList&lt;T&gt;, IEnumerable&lt;T&gt;&gt; update, CancellationToken ct = <span class="kw">default</span>)
+    {
+        <span class="kw">await</span> _writeLock.WaitAsync(ct);
+        <span class="kw">try</span>
+        {
+            <span class="kw">var</span> current = <span class="kw">await</span> ReadAllAsync(ct);
+            <span class="kw">var</span> updated = update(current).ToList();
+            <span class="kw">return await</span> WriteUnlockedAsync(updated, ct);
+        }
+        <span class="kw">finally</span> { _writeLock.Release(); }
+    }
+
+    <span class="kw">private async</span> Task&lt;IReadOnlyList&lt;T&gt;&gt; WriteUnlockedAsync(IEnumerable&lt;T&gt; items, CancellationToken ct)
+    {
+        <span class="kw">var</span> list = items.ToList();
+        <span class="kw">string</span> tempPath = _filePath + <span class="st">".tmp"</span>;
+        <span class="kw">await using</span> (<span class="kw">var</span> stream = <span class="kw">new</span> FileStream(tempPath, FileMode.Create,
+            FileAccess.Write, FileShare.None, 4096, useAsync: <span class="kw">true</span>))
+        {
+            <span class="kw">await</span> JsonSerializer.SerializeAsync(stream, list, JsonDefaults.Options, ct);
+            <span class="kw">await</span> stream.FlushAsync(ct);
+        }
+        <span class="kw">if</span> (File.Exists(_filePath))
+        {
+            <span class="kw">try</span> { File.Replace(tempPath, _filePath, <span class="kw">null</span>); <span class="kw">return</span> list; }
+            <span class="kw">catch</span> (Exception ex)
+            {
+                _logger.LogWarning(ex, <span class="st">"File.Replace failed for {Path}, falling back to File.Move"</span>, _filePath);
+            }
+        }
+        File.Move(tempPath, _filePath, overwrite: <span class="kw">true</span>);
+        <span class="kw">return</span> list;
+    }
+}</pre>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>למה SemaphoreSlim(1,1)?</h4>
+      <p>זה "מנעול" שמאפשר רק כתיבה אחת בכל רגע. בלי זה, שתי בקשות במקביל עלולות לקרוא את אותו קובץ ולכתוב אחת על השנייה – אובדן נתונים.</p>
+    </div>
+    <div class="card">
+      <h4>למה קובץ .tmp ואז Replace?</h4>
+      <p>אם השרת נופל באמצע הכתיבה, הקובץ האמיתי לא נפגע – נשאר .tmp. זו כתיבה "אטומית".</p>
+    </div>
+    <div class="card">
+      <h4>למה Singleton?</h4>
+      <p>כי ה-<code>_writeLock</code> חייב להיות <b>אותו מופע</b> בכל הבקשות. אם ה-store היה Scoped – לכל בקשה היה lock נפרד וזה לא היה מגן.</p>
+    </div>
+    <div class="card">
+      <h4>למה App_Data מחוץ ל-wwwroot?</h4>
+      <p><code>UseStaticFiles</code> מגיש רק מ-wwwroot. לכן <code>users.json</code> (עם ה-hashes) לא נגיש ישירות מהדפדפן.</p>
+    </div>
+  </div>
+
+  <h3>4.3 UsersRepository</h3>
+  <span class="file">Data/UsersRepository.cs</span>
+  <pre><span class="kw">public async</span> Task&lt;User?&gt; GetByUserNameAsync(<span class="kw">string</span> userName, CancellationToken ct = <span class="kw">default</span>)
+{
+    <span class="kw">var</span> all = <span class="kw">await</span> _store.ReadAllAsync(ct);
+    <span class="kw">return</span> all.FirstOrDefault(u =&gt; <span class="kw">string</span>.Equals(u.UserName, userName, StringComparison.OrdinalIgnoreCase));
+}
+
+<span class="kw">public async</span> Task&lt;User&gt; AddAsync(User user, CancellationToken ct = <span class="kw">default</span>)
+{
+    ArgumentNullException.ThrowIfNull(user);
+    <span class="kw">bool</span> duplicate = <span class="kw">false</span>;
+    <span class="kw">await</span> _store.UpdateAsync(current =&gt;
+    {
+        <span class="kw">if</span> (current.Any(u =&gt; <span class="kw">string</span>.Equals(u.UserName, user.UserName, StringComparison.OrdinalIgnoreCase)))
+        {
+            duplicate = <span class="kw">true</span>;
+            <span class="kw">return</span> current;
+        }
+        <span class="kw">return</span> current.Append(user).ToList();
+    }, ct);
+    <span class="kw">if</span> (duplicate) <span class="kw">throw new</span> InvalidOperationException($<span class="st">"User '{user.UserName}' already exists."</span>);
+    <span class="kw">return</span> user;
+}</pre>
+  <p>הבדיקה של "שם קיים" נעשית <b>בתוך</b> ה-<code>UpdateAsync</code> (תחת הנעילה) – כך שאין מרוץ בין שתי הרשמות באותו שם.</p>
+  <p><code>SeedIfEmptyAsync</code> יוצר 4 משתמשים אם הרשימה ריקה: admin (Admin, clearance 2), agent1 (Agent, 2), user1 (User, 1), agent2 (Agent, 1).</p>
+
+  <h3>4.4 RefreshTokenRepository</h3>
+  <span class="file">Data/RefreshTokenRepository.cs</span>
+  <pre><span class="kw">public async</span> Task AddAsync(RefreshToken token, CancellationToken ct = <span class="kw">default</span>)
+    =&gt; <span class="kw">await</span> _store.UpdateAsync(current =&gt; current.Append(token).ToList(), ct);
+
+<span class="kw">public async</span> Task&lt;RefreshToken?&gt; GetByHashAsync(<span class="kw">string</span> tokenHash, CancellationToken ct = <span class="kw">default</span>)
+{
+    <span class="kw">var</span> all = <span class="kw">await</span> _store.ReadAllAsync(ct);
+    <span class="kw">return</span> all.FirstOrDefault(t =&gt; <span class="kw">string</span>.Equals(t.TokenHash, tokenHash, StringComparison.Ordinal));
+}
+
+<span class="kw">public async</span> Task&lt;bool&gt; RevokeAsync(<span class="kw">string</span> tokenHash, DateTime revokedAtUtc, <span class="kw">string</span>? replacedByTokenHash = <span class="kw">null</span>)
+{
+    <span class="kw">bool</span> revoked = <span class="kw">false</span>;
+    <span class="kw">await</span> _store.UpdateAsync(current =&gt;
+    {
+        <span class="kw">int</span> i = current.ToList().FindIndex(t =&gt; <span class="kw">string</span>.Equals(t.TokenHash, tokenHash, StringComparison.Ordinal));
+        <span class="kw">if</span> (i &lt; 0 || current[i].RevokedAtUtc != <span class="kw">null</span>) <span class="kw">return</span> current;
+        <span class="kw">var</span> list = current.ToList();
+        list[i] = <span class="kw">new</span> RefreshToken { Id = list[i].Id, TokenHash = list[i].TokenHash,
+            UserId = list[i].UserId, CreatedAtUtc = list[i].CreatedAtUtc,
+            ExpiresAtUtc = list[i].ExpiresAtUtc, RevokedAtUtc = revokedAtUtc,
+            ReplacedByTokenHash = replacedByTokenHash };
+        revoked = <span class="kw">true</span>;
+        <span class="kw">return</span> list;
+    }, ct);
+    <span class="kw">return</span> revoked;
+}</pre>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="topic" id="s5">
+  <h2>5. מודלים ו-DTOs</h2>
+  <h3>5.1 User</h3>
+  <span class="file">Models/User.cs</span>
+  <pre><span class="kw">public class</span> User
+{
+    <span class="kw">public</span> Guid Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> UserName { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>;
+    <span class="kw">public string</span> PasswordHash { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>;
+    <span class="kw">public</span> UserRole Role { <span class="kw">get</span>; <span class="kw">set</span>; } = UserRole.User;
+    <span class="kw">public int</span> ClearanceLevel { <span class="kw">get</span>; <span class="kw">set</span>; } = 1;
+    <span class="kw">public</span> DateTime CreatedAtUtc { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public bool</span> IsActive { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="kw">true</span>;
+}</pre>
+  <h3>5.2 UserRole</h3>
+  <span class="file">Models/UserRole.cs</span>
+  <pre><span class="kw">public enum</span> UserRole { User = 0, Agent = 1, Admin = 2 }</pre>
+
+  <h3>5.3 RefreshToken</h3>
+  <span class="file">Models/RefreshToken.cs</span>
+  <pre><span class="kw">public class</span> RefreshToken
+{
+    <span class="kw">public</span> Guid Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> TokenHash { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>;
+    <span class="kw">public</span> Guid UserId { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> DateTime CreatedAtUtc { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> DateTime ExpiresAtUtc { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> DateTime? RevokedAtUtc { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span>? ReplacedByTokenHash { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+
+  <h3>5.4 DTOs – מה הלקוח רואה</h3>
+  <span class="file">Models/Dtos/AuthDtos.cs</span>
+  <pre><span class="kw">public class</span> RegisterRequest { <span class="kw">public string</span> UserName { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>; <span class="kw">public string</span> Password { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>; }
+<span class="kw">public class</span> LoginRequest    { <span class="kw">public string</span> UserName { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>; <span class="kw">public string</span> Password { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>; }
+<span class="kw">public class</span> AuthResponse    { <span class="kw">public string</span> AccessToken { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>; }
+<span class="kw">public class</span> UserDto         { <span class="kw">public</span> Guid Id { <span class="kw">get</span>; <span class="kw">set</span>; } <span class="kw">public string</span> UserName { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>;
+    <span class="kw">public string</span> Role { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>; <span class="kw">public int</span> ClearanceLevel { <span class="kw">get</span>; <span class="kw">set</span>; } <span class="kw">public</span> DateTime CreatedAtUtc { <span class="kw">get</span>; <span class="kw">set</span>; } }</pre>
+  <div class="callout c-ok">
+    <b>למה DTO ולא User?</b>
+    <code>RegisterRequest</code> לא מכיל Role/ClearanceLevel – אם הלקוח ישלח אותם, הם יתעלמו. <code>UserDto</code> לא מכיל PasswordHash. זו הגנה כפולה: מה שלא מוגדר – לא נקרא ולא נכתב.
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="topic" id="s6">
+  <h2>6. סיסמאות – PBKDF2</h2>
+  <span class="file">Security/PasswordHasher.cs</span>
+  <pre><span class="kw">public static string</span> Hash(<span class="kw">string</span> password)
+{
+    <span class="kw">byte</span>[] salt = RandomNumberGenerator.GetBytes(SaltSizeBytes); <span class="cm">// 16 בייט</span>
+    <span class="kw">byte</span>[] subkey = Rfc2898DeriveBytes.Pbkdf2(password, salt, DefaultIterations,
+        HashAlgorithmName.SHA256, SubkeySizeBytes); <span class="cm">// 100,000 סבבים</span>
+    <span class="kw">return string</span>.Join(<span class="st">'.'</span>, Version, Prf, DefaultIterations,
+        Convert.ToBase64String(salt), Convert.ToBase64String(subkey));
+}
+
+<span class="kw">public static bool</span> Verify(<span class="kw">string</span> password, <span class="kw">string</span> storedHash)
+{
+    <span class="kw">if</span> (<span class="kw">string</span>.IsNullOrEmpty(storedHash)) <span class="kw">return false</span>;
+    <span class="kw">string</span>[] parts = storedHash.Split(<span class="st">'.'</span>);
+    <span class="kw">if</span> (parts.Length != 5) <span class="kw">return false</span>;
+    <span class="kw">if</span> (!<span class="kw">int</span>.TryParse(parts[2], <span class="kw">out int</span> iterations) || iterations &lt;= 0) <span class="kw">return false</span>;
+    <span class="kw">byte</span>[] salt, expectedSubkey;
+    <span class="kw">try</span>
+    {
+        salt = Convert.FromBase64String(parts[3]);
+        expectedSubkey = Convert.FromBase64String(parts[4]);
+    }
+    <span class="kw">catch</span> (FormatException) { <span class="kw">return false</span>; }
+    <span class="kw">byte</span>[] actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations,
+        HashAlgorithmName.SHA256, expectedSubkey.Length);
+    <span class="kw">return</span> CryptographicOperations.FixedTimeEquals(actual, expectedSubkey);
+}</pre>
+  <ul>
+    <li><b>Salt</b> – ערך אקראי לכל סיסמה. שתי סיסמאות זהות יקבלו hash שונה.</li>
+    <li><b>Iterations</b> – 100,000 סבבים – מאט ניסיונות פיצוח.</li>
+    <li><b>FixedTimeEquals</b> – השוואה בזמן קבוע, כדי למנוע timing attack.</li>
+    <li>הפורמט <code>1.HMACSHA256.100000.salt.subkey</code> מאפשר לשדרג בעתיד (גרסה 2, יותר סבבים).</li>
+  </ul>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="topic" id="s7">
+  <h2>7. JWT – יצירה, אימות ומה קורה בכל בקשה</h2>
+
+  <h3>7.1 מה זה JWT?</h3>
+  <p>JWT (JSON Web Token) הוא מחרוזת עם 3 חלקים מופרדים בנקודה: <code>header.payload.signature</code>. ה-payload הוא JSON עם claims (תביעות) – למשל מי המשתמש, מה תפקידו. החתימה מונעת שינוי.</p>
+  <div class="svgbox">
+  <svg viewBox="0 0 900 120" width="100%" height="120" role="img" aria-label="מבנה JWT">
+    <rect x="10" y="30" width="250" height="60" rx="10" fill="#e8eefc" stroke="#2d5bd7"/>
+    <text x="135" y="55" text-anchor="middle" font-size="13">Header</text>
+    <text x="135" y="75" text-anchor="middle" font-size="11" fill="#5b6478">alg: HS256, typ: JWT</text>
+    <rect x="300" y="30" width="330" height="60" rx="10" fill="#e6f5ec" stroke="#1f7a4d"/>
+    <text x="465" y="55" text-anchor="middle" font-size="13">Payload (Claims)</text>
+    <text x="465" y="75" text-anchor="middle" font-size="11" fill="#5b6478">sub, jti, role, clearance_level, iss, aud, exp</text>
+    <rect x="670" y="30" width="220" height="60" rx="10" fill="#fdf3d8" stroke="#9a6a00"/>
+    <text x="780" y="55" text-anchor="middle" font-size="13">Signature</text>
+    <text x="780" y="75" text-anchor="middle" font-size="11" fill="#5b6478">HMAC-SHA256(header.payload, key)</text>
+  </svg>
+  </div>
+
+  <h3>7.2 TokenService – יצירת הטוקן</h3>
+  <span class="file">Security/TokenService.cs</span>
+  <pre><span class="kw">public string</span> CreateAccessToken(User user)
+{
+    <span class="kw">var</span> now = DateTime.UtcNow;
+    <span class="kw">var</span> expires = now.AddMinutes(_settings.AccessTokenMinutes);
+    <span class="kw">var</span> jti = Guid.NewGuid().ToString(<span class="st">"N"</span>);
+    <span class="kw">string</span> role = user.Role.ToString().ToLowerInvariant();
+
+    <span class="kw">var</span> identity = <span class="kw">new</span> ClaimsIdentity(<span class="kw">new</span>[]
+    {
+        <span class="kw">new</span> Claim(<span class="st">"sub"</span>, user.Id.ToString()),
+        <span class="kw">new</span> Claim(<span class="st">"jti"</span>, jti),
+        <span class="kw">new</span> Claim(<span class="st">"role"</span>, role),
+        <span class="kw">new</span> Claim(<span class="st">"clearance_level"</span>, user.ClearanceLevel.ToString())
+    });
+
+    <span class="kw">var</span> descriptor = <span class="kw">new</span> SecurityTokenDescriptor
+    {
+        Issuer = _settings.Issuer,
+        Audience = _settings.Audience,
+        Expires = expires,
+        NotBefore = now,
+        IssuedAt = now,
+        Subject = identity,
+        SigningCredentials = _signingCredentials
+    };
+    <span class="kw">return</span> _handler.CreateToken(descriptor);
+}</pre>
+  <ul>
+    <li><code>sub</code> – מזהה המשתמש (Guid).</li>
+    <li><code>jti</code> – מזהה ייחודי לטוקן.</li>
+    <li><code>role</code> – התפקיד, באותיות קטנות (<code>admin</code>, <code>agent</code>, <code>user</code>).</li>
+    <li><code>clearance_level</code> – רמת ההרשאה (1 או 2).</li>
+    <li><b>לא</b> נכנס PasswordHash ל-claims.</li>
+  </ul>
+
+  <h3>7.3 JwtSettings – בדיקת תצורה</h3>
+  <span class="file">Security/JwtSettings.cs</span>
+  <pre><span class="kw">public const string</span> SectionName = <span class="st">"Jwt"</span>;
+<span class="kw">public const string</span> PlaceholderKey = <span class="st">"PLACEHOLDER-CHANGE-ME-VIA-USER-SECRETS-OR-ENV-VARIABLE"</span>;
+<span class="kw">public string</span> Issuer { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>;
+<span class="kw">public string</span> Audience { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>;
+<span class="kw">public string</span> Key { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="st">""</span>;
+<span class="kw">public int</span> AccessTokenMinutes { <span class="kw">get</span>; <span class="kw">set</span>; } = 15;
+<span class="kw">public int</span> RefreshTokenDays { <span class="kw">get</span>; <span class="kw">set</span>; } = 7;
+
+<span class="kw">public void</span> ValidateOrThrow()
+{
+    <span class="kw">if</span> (<span class="kw">string</span>.IsNullOrWhiteSpace(Issuer)) <span class="kw">throw new</span> InvalidOperationException(<span class="st">"Jwt:Issuer חסר."</span>);
+    <span class="kw">if</span> (<span class="kw">string</span>.IsNullOrWhiteSpace(Audience)) <span class="kw">throw new</span> InvalidOperationException(<span class="st">"Jwt:Audience חסר."</span>);
+    <span class="kw">if</span> (<span class="kw">string</span>.IsNullOrWhiteSpace(Key)) <span class="kw">throw new</span> InvalidOperationException(<span class="st">"Jwt:Key חסר."</span>);
+    <span class="kw">if</span> (Key == PlaceholderKey) <span class="kw">throw new</span> InvalidOperationException(<span class="st">"Jwt:Key הוא placeholder – יש להגדיר מפתח אמיתי."</span>);
+    <span class="kw">if</span> (Encoding.UTF8.GetByteCount(Key) &lt; 32) <span class="kw">throw new</span> InvalidOperationException(<span class="st">"Jwt:Key חייב להיות לפחות 32 בייט."</span>);
+    <span class="kw">if</span> (AccessTokenMinutes &lt;= 0) <span class="kw">throw new</span> InvalidOperationException(<span class="st">"Jwt:AccessTokenMinutes חייב להיות חיובי."</span>);
+    <span class="kw">if</span> (RefreshTokenDays &lt;= 0) <span class="kw">throw new</span> InvalidOperationException(<span class="st">"Jwt:RefreshTokenDays חייב להיות חיובי."</span>);
+}</pre>
+  <div class="callout c-warn">
+    <b>איך מספקים מפתח אמיתי?</b>
+    <code>dotnet user-secrets set "Jwt:Key" "&lt;מחרוזת של 32+ תווים אקראיים&gt;"</code> או משתנה סביבה <code>Jwt__Key</code>. <b>לא</b> כותבים מפתח אמיתי ב-appsettings.json.
+  </div>
+
+  <h3>7.4 AuthenticationExtensions – אימות ה-JWT</h3>
+  <span class="file">Extensions/AuthenticationExtensions.cs</span>
+  <pre>services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =&gt;
+    {
+        options.MapInboundClaims = <span class="kw">false</span>;
+        options.TokenValidationParameters = <span class="kw">new</span> TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = <span class="kw">true</span>,
+            IssuerSigningKey = <span class="kw">new</span> SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.Key)),
+            ValidateIssuer = <span class="kw">true</span>, ValidIssuer = settings.Issuer,
+            ValidateAudience = <span class="kw">true</span>, ValidAudience = settings.Audience,
+            ValidateLifetime = <span class="kw">true</span>, RequireExpirationTime = <span class="kw">true</span>,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            RoleClaimType = AppPolicies.RoleClaim,
+            NameClaimType = <span class="st">"sub"</span>
+        };
+        options.Events = <span class="kw">new</span> JwtBearerEvents
+        {
+            OnAuthenticationFailed = ctx =&gt;
+            {
+                ctx.HttpContext.RequestServices.GetRequiredService&lt;ILoggerFactory&gt;()
+                    .CreateLogger(<span class="st">"SweetBakery.Auth"</span>)
+                    .LogWarning(<span class="st">"אימות JWT נכשל: {Reason}"</span>, ctx.Exception.GetType().Name);
+                <span class="kw">return</span> Task.CompletedTask;
+            },
+            OnChallenge = ctx =&gt; { ctx.HandleResponse(); ctx.Response.StatusCode = 401; <span class="kw">return</span> Task.CompletedTask; },
+            OnForbidden = ctx =&gt; { ctx.Response.StatusCode = 403; <span class="kw">return</span> Task.CompletedTask; }
+        };
+    });</pre>
+  <table>
+    <tr><th>הגדרה</th><th>משמעות</th></tr>
+    <tr><td><code>MapInboundClaims = false</code></td><td>לא ממפים את ה-claims לשמות ארוכים (כמו <code>http://schemas.../nameidentifier</code>). <code>sub</code> נשאר <code>sub</code>.</td></tr>
+    <tr><td><code>ValidateIssuer / Audience / Lifetime</code></td><td>בודקים שהטוקן הונפק על ידינו, מיועד לנו, ולא פג.</td></tr>
+    <tr><td><code>ClockSkew = 30s</code></td><td>סובלנות קטנה לשעון לא מסונכרן (ברירת המחדל היא 5 דקות – צומצם).</td></tr>
+    <tr><td><code>OnChallenge → 401</code></td><td>משתמש לא מאומת מקבל 401 (ולא דף התחברות).</td></tr>
+    <tr><td><code>OnForbidden → 403</code></td><td>משתמש מאומת אך חסר הרשאה מקבל 403.</td></tr>
+  </table>
+  <div class="callout c-bad">
+    <b>לעולם לא לרשום טוקן בלוג</b>
+    בלוג נרשם רק <code>ctx.Exception.GetType().Name</code> – סוג החריגה, בלי תוכן הטוקן.
+  </div>
+
+  <h3>7.5 מה קורה בכל בקשה עם טוקן?</h3>
+  <ol class="steps">
+    <li>הדפדפן שולח <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+    <li><code>UseAuthentication</code> מריץ את ה-JwtBearer handler.</li>
+    <li>ה-handler מפענח header+payload, בודק חתימה עם ה-Key, בודק iss/aud/exp.</li>
+    <li>אם תקין – בונה <code>ClaimsPrincipal</code> ומציב ב-<code>HttpContext.User</code>.</li>
+    <li>אם לא תקין – <code>User</code> נשאר אנונימי; אם ה-endpoint דורש <code>[Authorize]</code> → <code>OnChallenge</code> → 401.</li>
+    <li><code>UseAuthorization</code> בודק את ה-Policy (role / clearance).</li>
+  </ol>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="topic" id="s8">
+  <h2>8. Refresh Token ו-Cookie</h2>
+  <p><b>למה צריך refresh token?</b> ה-access token חי 15 דקות. אחרי זה הלקוח צריך לקבל חדש בלי לבקש סיסמה שוב. ה-refresh token חי 7 ימים, נשמר ב-cookie HttpOnly, ומאפשר לקבל access token חדש.</p>
+
+  <h3>8.1 RefreshCookie</h3>
+  <span class="file">Security/RefreshCookie.cs</span>
+  <pre><span class="kw">public const string</span> Name = <span class="st">"sb_refresh"</span>;
+<span class="kw">public const string</span> Path = <span class="st">"/auth"</span>;
+
+<span class="kw">public static</span> CookieOptions CreateOptions(DateTime expiresAtUtc) =&gt; <span class="kw">new</span>()
+{
+    HttpOnly = <span class="kw">true</span>,
+    Secure = <span class="kw">true</span>,
+    SameSite = SameSiteMode.Strict,
+    Path = Path,
+    Expires = <span class="kw">new</span> DateTimeOffset(DateTime.SpecifyKind(expiresAtUtc, DateTimeKind.Utc)),
+    IsEssential = <span class="kw">true</span>
+};
+
+<span class="kw">public static</span> CookieOptions DeleteOptions() =&gt; <span class="kw">new</span>()
+{
+    HttpOnly = <span class="kw">true</span>, Secure = <span class="kw">true</span>, SameSite = SameSiteMode.Strict,
+    Path = Path, Expires = DateTimeOffset.UnixEpoch, IsEssential = <span class="kw">true</span>
+};</pre>
+  <table>
+    <tr><th>דגל</th><th>למה</th></tr>
+    <tr><td><code>HttpOnly</code></td><td>JavaScript לא יכול לקרוא את ה-cookie – הגנה מפני XSS.</td></tr>
+    <tr><td><code>Secure</code></td><td>נשלח רק ב-HTTPS.</td></tr>
+    <tr><td><code>SameSite=Strict</code></td><td>לא נשלח בבקשות חוצות-אתרים – הגנה מפני CSRF. לכן אין צורך ב-CSRF token נפרד.</td></tr>
+    <tr><td><code>Path=/auth</code></td><td>נשלח רק ל-<code>/auth/*</code> (login/refresh/logout), לא לכל ה-API.</td></tr>
+  </table>
+
+  <h3>8.2 RefreshTokenService – הנפקה, סיבוב וביטול</h3>
+  <span class="file">Security/RefreshTokenService.cs</span>
+  <pre><span class="kw">public async</span> Task&lt;(<span class="kw">string</span> PlainToken, DateTime ExpiresAtUtc)&gt; IssueAsync(Guid userId, CancellationToken ct = <span class="kw">default</span>)
+{
+    <span class="kw">var</span> now = DateTime.UtcNow;
+    <span class="kw">var</span> expires = now.AddDays(_settings.RefreshTokenDays);
+    <span class="kw">string</span> plain = GeneratePlainToken(); <span class="cm">// 64 בייט אקראי → Base64Url</span>
+    <span class="kw">string</span> hash = HashToken(plain);   <span class="cm">// SHA-256 → Base64</span>
+    <span class="kw">await</span> _tokens.AddAsync(<span class="kw">new</span> RefreshToken
+    {
+        Id = Guid.NewGuid(), TokenHash = hash, UserId = userId,
+        CreatedAtUtc = now, ExpiresAtUtc = expires
+    }, ct);
+    <span class="kw">return</span> (plain, expires);
+}
+
+<span class="kw">public async</span> Task&lt;RefreshRotationResult?&gt; RotateAsync(<span class="kw">string</span> plainToken, CancellationToken ct = <span class="kw">default</span>)
+{
+    <span class="kw">if</span> (<span class="kw">string</span>.IsNullOrWhiteSpace(plainToken)) <span class="kw">return null</span>;
+    <span class="kw">string</span> hash = HashToken(plainToken);
+    <span class="kw">var</span> existing = <span class="kw">await</span> _tokens.GetByHashAsync(hash, ct);
+    <span class="kw">if</span> (existing <span class="kw">is null</span> || existing.RevokedAtUtc != <span class="kw">null</span> || existing.ExpiresAtUtc &lt;= DateTime.UtcNow)
+        <span class="kw">return null</span>;
+
+    <span class="kw">var</span> user = <span class="kw">await</span> _users.GetByIdAsync(existing.UserId, ct);
+    <span class="kw">if</span> (user <span class="kw">is null</span> || !user.IsActive)
+    {
+        <span class="kw">await</span> _tokens.RevokeAsync(hash, DateTime.UtcNow, ct);
+        <span class="kw">return null</span>;
+    }
+
+    <span class="kw">var</span> (newPlain, newExpires) = <span class="kw">await</span> IssueAsync(user.Id, ct);
+    <span class="kw">string</span> newHash = HashToken(newPlain);
+    <span class="kw">bool</span> revoked = <span class="kw">await</span> _tokens.RevokeAsync(hash, DateTime.UtcNow, newHash, ct);
+    <span class="kw">if</span> (!revoked)
+    {
+        <span class="kw">await</span> _tokens.RevokeAsync(newHash, DateTime.UtcNow, ct);
+        <span class="kw">return null</span>;
+    }
+    <span class="kw">return new</span> RefreshRotationResult { User = user, PlainToken = newPlain, ExpiresAtUtc = newExpires };
+}</pre>
+  <div class="callout c-info">
+    <b>למה שומרים hash ולא את הטוקן?</b>
+    אם מישהו קורא את <code>refresh-tokens.json</code>, הוא לא יכול להשתמש בטוקן – יש לו רק hash. ה-plain token קיים רק ב-cookie של הדפדפן.
+  </div>
+  <p><b>Rotation</b>: בכל רענון, הישן מסומן <code>RevokedAtUtc</code> ונוצר חדש. אם מישהו מנסה להשתמש בישן – הוא מבוטל → 401.</p>
+
+  <h3>8.3 זרימת הרענון</h3>
+  <div class="svgbox">
+  <svg viewBox="0 0 900 200" width="100%" height="200" role="img" aria-label="זרימת refresh">
+    <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2d5bd7"/></marker></defs>
+    <rect x="20" y="20" width="160" height="50" rx="8" fill="#e8eefc" stroke="#2d5bd7"/><text x="100" y="50" text-anchor="middle" font-size="13">דפדפן</text>
+    <rect x="370" y="20" width="160" height="50" rx="8" fill="#fff" stroke="#2d5bd7"/><text x="450" y="50" text-anchor="middle" font-size="13">/auth/refresh</text>
+    <rect x="720" y="20" width="160" height="50" rx="8" fill="#e6f5ec" stroke="#1f7a4d"/><text x="800" y="50" text-anchor="middle" font-size="13">refresh-tokens.json</text>
+    <line x1="180" y1="45" x2="365" y2="45" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar2)"/>
+    <text x="272" y="38" text-anchor="middle" font-size="11" fill="#5b6478">POST + cookie</text>
+    <line x1="530" y1="45" x2="715" y2="45" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar2)"/>
+    <text x="622" y="38" text-anchor="middle" font-size="11" fill="#5b6478">hash lookup</text>
+    <rect x="370" y="120" width="160" height="50" rx="8" fill="#fdf3d8" stroke="#9a6a00"/><text x="450" y="150" text-anchor="middle" font-size="13">Rotate</text>
+    <line x1="450" y1="70" x2="450" y2="115" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar2)"/>
+    <line x1="370" y1="145" x2="185" y2="145" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar2)"/>
+    <text x="277" y="138" text-anchor="middle" font-size="11" fill="#5b6478">200 {accessToken} + Set-Cookie חדש</text>
+  </svg>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="topic" id="s9">
+  <h2>9. הרשאות (Authorization) – Policies</h2>
+  <p><b>Authentication</b> = מי אתה. <b>Authorization</b> = מה מותר לך. השניים נפרדים, ולכן <code>UseAuthentication</code> לפני <code>UseAuthorization</code>.</p>
+
+  <h3>9.1 AppPolicies – קבועים</h3>
+  <span class="file">Security/AppPolicies.cs</span>
+  <pre><span class="kw">public static class</span> AppPolicies
+{
+    <span class="kw">public const string</span> Admin = <span class="st">"Admin"</span>;
+    <span class="kw">public const string</span> Agent = <span class="st">"Agent"</span>;
+    <span class="kw">public const string</span> ClearanceLevel1 = <span class="st">"ClearanceLevel1"</span>;
+    <span class="kw">public const string</span> ClearanceLevel2 = <span class="st">"ClearanceLevel2"</span>;
+    <span class="kw">public const string</span> RoleClaim = <span class="st">"role"</span>;
+    <span class="kw">public const string</span> ClearanceClaim = <span class="st">"clearance_level"</span>;
+    <span class="kw">public const string</span> AdminRole = <span class="st">"admin"</span>;
+    <span class="kw">public const string</span> AgentRole = <span class="st">"agent"</span>;
+    <span class="kw">public const string</span> UserRole = <span class="st">"user"</span>;
+}</pre>
+  <p>שימוש ב-<code>const</code> – טעות הקלדה בשם policy תתגלה בזמן קומפילציה.</p>
+
+  <h3>9.2 רישום ה-Policies</h3>
+  <span class="file">Extensions/AuthenticationExtensions.cs</span>
+  <pre>services.AddAuthorization(options =&gt;
+{
+    options.AddPolicy(AppPolicies.Admin, p =&gt;
+        p.RequireAuthenticatedUser().RequireClaim(AppPolicies.RoleClaim, AppPolicies.AdminRole));
+    options.AddPolicy(AppPolicies.Agent, p =&gt;
+        p.RequireAuthenticatedUser().RequireClaim(AppPolicies.RoleClaim, AppPolicies.AgentRole, AppPolicies.AdminRole));
+    options.AddPolicy(AppPolicies.ClearanceLevel1, p =&gt;
+        p.RequireAuthenticatedUser().AddRequirements(<span class="kw">new</span> ClearanceRequirement(1)));
+    options.AddPolicy(AppPolicies.ClearanceLevel2, p =&gt;
+        p.RequireAuthenticatedUser().AddRequirements(<span class="kw">new</span> ClearanceRequirement(2)));
+});
+services.AddSingleton&lt;IAuthorizationHandler, ClearanceAuthorizationHandler&gt;();</pre>
+  <table>
+    <tr><th>Policy</th><th>מי עובר?</th></tr>
+    <tr><td><code>Admin</code></td><td>רק role = admin.</td></tr>
+    <tr><td><code>Agent</code></td><td>role = agent או admin.</td></tr>
+    <tr><td><code>ClearanceLevel1</code></td><td>clearance_level ≥ 1 (או admin).</td></tr>
+    <tr><td><code>ClearanceLevel2</code></td><td>clearance_level ≥ 2 (או admin).</td></tr>
+  </table>
+
+  <h3>9.3 ClearanceRequirement + Handler</h3>
+  <span class="file">Security/ClearanceRequirement.cs</span>
+  <pre><span class="kw">public sealed class</span> ClearanceRequirement : IAuthorizationRequirement
+{
+    <span class="kw">public int</span> MinimumLevel { <span class="kw">get</span>; }
+    <span class="kw">public</span> ClearanceRequirement(<span class="kw">int</span> minimumLevel)
+    {
+        <span class="kw">if</span> (minimumLevel &lt; 1)
+            <span class="kw">throw new</span> ArgumentOutOfRangeException(<span class="kw">nameof</span>(minimumLevel), <span class="st">"רמת הרשאה מינימלית חייבת להיות 1 ומעלה."</span>);
+        MinimumLevel = minimumLevel;
+    }
+}</pre>
+  <span class="file">Security/ClearanceAuthorizationHandler.cs</span>
+  <pre><span class="kw">public sealed class</span> ClearanceAuthorizationHandler : AuthorizationHandler&lt;ClearanceRequirement&gt;
+{
+    <span class="kw">protected override</span> Task HandleRequirementAsync(AuthorizationHandlerContext context, ClearanceRequirement requirement)
+    {
+        <span class="kw">var</span> user = context.User;
+        <span class="kw">if</span> (user.Identity?.IsAuthenticated != <span class="kw">true</span>) <span class="kw">return</span> Task.CompletedTask;
+
+        <span class="kw">string</span>? role = user.FindFirst(AppPolicies.RoleClaim)?.Value;
+        <span class="kw">if</span> (<span class="kw">string</span>.Equals(role, AppPolicies.AdminRole, StringComparison.Ordinal))
+        {
+            context.Succeed(requirement);
+            <span class="kw">return</span> Task.CompletedTask;
+        }
+
+        <span class="kw">string</span>? raw = user.FindFirst(AppPolicies.ClearanceClaim)?.Value;
+        <span class="kw">if</span> (<span class="kw">int</span>.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, <span class="kw">out int</span> level)
+            &amp;&amp; level &gt;= requirement.MinimumLevel)
+        {
+            context.Succeed(requirement);
+        }
+        <span class="kw">return</span> Task.CompletedTask;
+    }
+}</pre>
+  <div class="callout c-ok">
+    <b>Admin עובר הכל</b>
+    הבדיקה הראשונה: אם role=admin – <code>Succeed</code> מיד, בלי לבדוק clearance.
+  </div>
+  <div class="callout c-info">
+    <b>Deny by default</b>
+    אם ה-handler לא קרא ל-<code>Succeed</code> – ה-policy נכשל. לא צריך לקרוא ל-Fail. זו ברירת המחדל הבטוחה.
+  </div>
+
+  <h3>9.4 ClaimsPrincipalExtensions</h3>
+  <span class="file">Security/ClearanceAuthorizationHandler.cs (בהמשך הקובץ)</span>
+  <pre><span class="kw">public static</span> Guid? GetUserId(<span class="kw">this</span> ClaimsPrincipal principal)
+{
+    <span class="kw">string</span>? sub = principal.FindFirst(<span class="st">"sub"</span>)?.Value
+                  ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    <span class="kw">if</span> (Guid.TryParse(sub, <span class="kw">out</span> Guid id)) <span class="kw">return</span> id;
+    <span class="kw">return null</span>;
+}
+
+<span class="kw">public static string</span>? GetRole(<span class="kw">this</span> ClaimsPrincipal principal)
+    =&gt; principal.FindFirst(AppPolicies.RoleClaim)?.Value;</pre>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="topic" id="s10">
+  <h2>10. AuthController – כל endpoint</h2>
+  <span class="file">Controllers/AuthController.cs</span>
+  <p>ה-Controller מוזרק עם <code>IUsersRepository</code>, <code>ITokenService</code>, <code>IRefreshTokenService</code> ו-<code>ILogger</code>.</p>
+
+  <h3>10.1 POST /auth/register</h3>
+  <pre>[HttpPost(<span class="st">"register"</span>)]
+<span class="kw">public async</span> Task&lt;IActionResult&gt; Register([FromBody] RegisterRequest request, CancellationToken ct)
+{
+    <span class="kw">if</span> (request <span class="kw">is null</span> || <span class="kw">string</span>.IsNullOrWhiteSpace(request.UserName) || <span class="kw">string</span>.IsNullOrWhiteSpace(request.Password))
+        <span class="kw">return</span> BadRequest(<span class="kw">new</span> { message = <span class="st">"נדרשים שם משתמש וסיסמה."</span> });
+
+    <span class="kw">string</span> userName = request.UserName.Trim();
+    <span class="kw">if</span> (!IsValidUserName(userName)) <span class="kw">return</span> BadRequest(<span class="kw">new</span> { message = <span class="st">"שם משתמש לא תקין."</span> });
+    <span class="kw">if</span> (request.Password.Length &lt; MinPasswordLength || request.Password.Length &gt; MaxPasswordLength)
+        <span class="kw">return</span> BadRequest(<span class="kw">new</span> { message = $<span class="st">"הסיסמה חייבת להכיל בין {MinPasswordLength} ל-{MaxPasswordLength} תווים."</span> });
+
+    <span class="kw">var</span> user = <span class="kw">new</span> User
+    {
+        Id = Guid.NewGuid(), UserName = userName, PasswordHash = PasswordHasher.Hash(request.Password),
+        Role = UserRole.User, ClearanceLevel = 1, CreatedAtUtc = DateTime.UtcNow, IsActive = <span class="kw">true</span>
+    };
+
+    <span class="kw">try</span> { <span class="kw">await</span> _users.AddAsync(user, ct); }
+    <span class="kw">catch</span> (InvalidOperationException)
+    {
+        _logger.LogWarning(<span class="st">"הרשמה נדחתה – שם המשתמש '{UserName}' כבר קיים."</span>, userName);
+        <span class="kw">return</span> BadRequest(<span class="kw">new</span> { message = <span class="st">"שם המשתמש כבר קיים."</span> });
+    }
+
+    _logger.LogInformation(<span class="st">"נרשם משתמש חדש '{UserName}' (role={Role}, clearance={Clearance})."</span>,
+        user.UserName, user.Role, user.ClearanceLevel);
+    <span class="kw">return</span> Created($<span class="st">"/auth/me"</span>, ToDto(user));
+}</pre>
+  <ul>
+    <li>השרת קובע <code>Role=User</code>, <code>ClearanceLevel=1</code> – לא הלקוח.</li>
+    <li>הסיסמה נהפכת ל-hash לפני שמירה.</li>
+    <li>תגובה 201 עם <code>UserDto</code> – בלי PasswordHash.</li>
+  </ul>
+
+  <h3>10.2 POST /auth/login</h3>
+  <pre>[HttpPost(<span class="st">"login"</span>)]
+<span class="kw">public async</span> Task&lt;IActionResult&gt; Login([FromBody] LoginRequest request, CancellationToken ct)
+{
+    <span class="kw">if</span> (request <span class="kw">is null</span> || <span class="kw">string</span>.IsNullOrWhiteSpace(request.UserName) || <span class="kw">string</span>.IsNullOrWhiteSpace(request.Password))
+        <span class="kw">return</span> BadRequest(<span class="kw">new</span> { message = <span class="st">"נדרשים שם משתמש וסיסמה."</span> });
+
+    User? user = <span class="kw">await</span> _users.GetByUserNameAsync(request.UserName, ct);
+    <span class="kw">bool</span> passwordValid = user <span class="kw">is not null</span> &amp;&amp; PasswordHasher.Verify(request.Password, user.PasswordHash);
+
+    <span class="kw">if</span> (user <span class="kw">is null</span> || !passwordValid || !user.IsActive)
+    {
+        _logger.LogWarning(<span class="st">"התחברות נכשלה עבור שם משתמש '{UserName}'."</span>, user?.UserName ?? request.UserName);
+        <span class="kw">return</span> Unauthorized(<span class="kw">new</span> { message = <span class="st">"שם משתמש או סיסמה שגויים."</span> });
+    }
+
+    <span class="kw">string</span> accessToken = _tokens.CreateAccessToken(user);
+    <span class="kw">var</span> (plainRefresh, refreshExpiresAtUtc) = <span class="kw">await</span> _refreshTokens.IssueAsync(user.Id, ct);
+    Response.Cookies.Append(RefreshCookie.Name, plainRefresh, RefreshCookie.CreateOptions(refreshExpiresAtUtc));
+
+    _logger.LogInformation(<span class="st">"התחברות מוצלחת עבור שם משתמש '{UserName}' (role={Role})."</span>, user.UserName, user.Role);
+    <span class="kw">return</span> Ok(<span class="kw">new</span> AuthResponse { AccessToken = accessToken });
+}</pre>
+  <div class="callout c-info">
+    <b>למה הודעה אחידה ל-401?</b>
+    אם נבדיל בין "משתמש לא קיים" ל"סיסמה שגויה" – נותנים לתוקף לדעת אילו שמות קיימים (user enumeration). לכן הכל 401 עם אותה הודעה.
+  </div>
+
+  <h3>10.3 POST /auth/refresh</h3>
+  <pre>[HttpPost(<span class="st">"refresh"</span>)]
+<span class="kw">public async</span> Task&lt;IActionResult&gt; Refresh(CancellationToken ct)
+{
+    <span class="kw">string</span>? plainRefresh = Request.Cookies[RefreshCookie.Name];
+    <span class="kw">if</span> (<span class="kw">string</span>.IsNullOrWhiteSpace(plainRefresh)) <span class="kw">return</span> Unauthorized(<span class="kw">new</span> { message = <span class="st">"אין אסימון רענון."</span> });
+
+    RefreshRotationResult? result = <span class="kw">await</span> _refreshTokens.RotateAsync(plainRefresh, ct);
+    <span class="kw">if</span> (result <span class="kw">is null</span>)
+    {
+        Response.Cookies.Delete(RefreshCookie.Name, RefreshCookie.DeleteOptions());
+        _logger.LogWarning(<span class="st">"ניסיון רענון עם אסימון לא תקין נדחה."</span>);
+        <span class="kw">return</span> Unauthorized(<span class="kw">new</span> { message = <span class="st">"אסימון הרענון אינו תקף."</span> });
+    }
+
+    <span class="kw">string</span> accessToken = _tokens.CreateAccessToken(result.User);
+    Response.Cookies.Append(RefreshCookie.Name, result.PlainToken, RefreshCookie.CreateOptions(result.ExpiresAtUtc));
+    _logger.LogInformation(<span class="st">"רענון אסימון מוצלח עבור שם משתמש '{UserName}'."</span>, result.User.UserName);
+    <span class="kw">return</span> Ok(<span class="kw">new</span> AuthResponse { AccessToken = accessToken });
+}</pre>
+
+  <h3>10.4 POST /auth/logout</h3>
+  <pre>[HttpPost(<span class="st">"logout"</span>)]
+<span class="kw">public async</span> Task&lt;IActionResult&gt; Logout(CancellationToken ct)
+{
+    <span class="kw">string</span>? plainRefresh = Request.Cookies[RefreshCookie.Name];
+    <span class="kw">if</span> (!<span class="kw">string</span>.IsNullOrWhiteSpace(plainRefresh))
+        <span class="kw">await</span> _refreshTokens.RevokeAsync(plainRefresh, ct);
+
+    Response.Cookies.Delete(RefreshCookie.Name, RefreshCookie.DeleteOptions());
+    _logger.LogInformation(<span class="st">"יציאה בוצעה – ה-cookie נוקה והאסימון בוטל."</span>);
+    <span class="kw">return</span> NoContent();
+}</pre>
+  <div class="callout c-bad">
+    <b>שני צעדים חובה ב-logout</b>
+    1) ביטול הרשומה בשרת (<code>RevokedAtUtc</code>) – גם אם מישהו העתיק את ה-cookie הוא לא יוכל להשתמש בו. 2) מחיקת ה-cookie מהדפדפן. ה-access token לא ניתן לביטול – הוא חי 15 דקות בלבד, והלקוח מוחק אותו מהזיכרון.
+  </div>
+
+  <h3>10.5 GET /auth/me</h3>
+  <pre>[HttpGet(<span class="st">"me"</span>)]
+[Authorize]
+<span class="kw">public async</span> Task&lt;IActionResult&gt; Me(CancellationToken ct)
+{
+    Guid? userId = User.GetUserId();
+    <span class="kw">if</span> (userId <span class="kw">is null</span>) <span class="kw">return</span> Unauthorized();
+
+    User? user = <span class="kw">await</span> _users.GetByIdAsync(userId.Value, ct);
+    <span class="kw">if</span> (user <span class="kw">is null</span> || !user.IsActive) <span class="kw">return</span> Unauthorized();
+
+    <span class="kw">return</span> Ok(ToDto(user));
+}</pre>
+  <p>המזהה נלקח מתביעת <code>sub</code> בטוקן – לא מפרמטר של הבקשה. המשתמש נטען מחדש מהקובץ, כך שהתשובה משקפת את המצב הנוכחי.</p>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="topic" id="s11">
+  <h2>11. ProductsController – הרשאות בפועל</h2>
+  <span class="file">Controllers/ProductsController.cs</span>
+  <table>
+    <tr><th>Endpoint</th><th>Policy</th><th>מי עובר?</th></tr>
+    <tr><td><code>GET /api/products</code></td><td><code>ClearanceLevel1</code></td><td>clearance ≥ 1 או admin</td></tr>
+    <tr><td><code>GET /api/products/{id}</code></td><td><code>ClearanceLevel1</code></td><td>clearance ≥ 1 או admin</td></tr>
+    <tr><td><code>GET /api/products/category/{category}</code></td><td><code>ClearanceLevel1</code></td><td>clearance ≥ 1 או admin</td></tr>
+    <tr><td><code>POST /api/products</code></td><td><code>Agent</code></td><td>agent או admin</td></tr>
+    <tr><td><code>PUT /api/products/{id}</code></td><td><code>Agent</code></td><td>agent או admin</td></tr>
+    <tr><td><code>DELETE /api/products/{id}</code></td><td><code>Admin</code></td><td>רק admin</td></tr>
+  </table>
+  <pre>[HttpGet]
+[Authorize(Policy = AppPolicies.ClearanceLevel1)]
+<span class="kw">public</span> IActionResult GetAll() =&gt; Ok(_productService.GetAll());
+
+[HttpPost]
+[Authorize(Policy = AppPolicies.Agent)]
+<span class="kw">public</span> IActionResult Add(Product product)
+{
+    <span class="kw">if</span> (!IsValidProduct(product)) <span class="kw">return</span> BadRequest(<span class="st">"Invalid product details"</span>);
+    <span class="kw">var</span> newProduct = _productService.Add(product);
+    <span class="kw">return</span> CreatedAtAction(<span class="kw">nameof</span>(GetById), <span class="kw">new</span> { id = newProduct.Id }, newProduct);
+}
+
+[HttpDelete(<span class="st">"{id:int}"</span>)]
+[Authorize(Policy = AppPolicies.Admin)]
+<span class="kw">public</span> IActionResult Delete(<span class="kw">int</span> id)
+{
+    <span class="kw">bool</span> deleted = _productService.Delete(id);
+    <span class="kw">if</span> (!deleted) <span class="kw">return</span> NotFound(<span class="st">"Product not found"</span>);
+    <span class="kw">return</span> NoContent();
+}</pre>
+  <p><code>ProductService</code> עובד על <code>IJsonFileStore&lt;Product&gt;</code> – <code>GetAll</code>, <code>GetById</code>, <code>GetByCategory</code>, <code>Add</code>, <code>Update</code>, <code>Delete</code>.</p>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="topic" id="s12">
+  <h2>12. צד הלקוח – api.js ואיך הוא משתלב</h2>
+  <span class="file">wwwroot/js/api.js</span>
+  <pre>(<span class="kw">function</span> () {
+  <span class="st">'use strict'</span>;
+  <span class="kw">let</span> accessToken = <span class="kw">null</span>;        <span class="cm">// בזיכרון בלבד</span>
+  <span class="kw">let</span> refreshInFlight = <span class="kw">null</span>;   <span class="cm">// מונע שני refresh במקביל</span>
+
+  <span class="kw">function</span> refreshAccessToken() {
+    <span class="kw">if</span> (refreshInFlight) <span class="kw">return</span> refreshInFlight;
+    refreshInFlight = fetch(<span class="st">'/auth/refresh'</span>, {
+      method: <span class="st">'POST'</span>, credentials: <span class="st">'same-origin'</span>,
+      headers: { <span class="st">'Content-Type'</span>: <span class="st">'application/json'</span> }, body: <span class="st">'{}'</span>
+    }).then(res =&gt; {
+      <span class="kw">if</span> (!res.ok) { accessToken = <span class="kw">null</span>; <span class="kw">return false</span>; }
+      <span class="kw">return</span> res.json().then(data =&gt; {
+        <span class="kw">if</span> (data &amp;&amp; data.accessToken) { accessToken = data.accessToken; <span class="kw">return true</span>; }
+        accessToken = <span class="kw">null</span>; <span class="kw">return false</span>;
+      });
+    }).catch(() =&gt; { accessToken = <span class="kw">null</span>; <span class="kw">return false</span>; })
+      .finally(() =&gt; { refreshInFlight = <span class="kw">null</span>; });
+    <span class="kw">return</span> refreshInFlight;
+  }
+
+  <span class="kw">async function</span> apiFetch(url, options = {}, allowRefresh = <span class="kw">true</span>) {
+    <span class="kw">const</span> opts = Object.assign({}, options);
+    opts.credentials = <span class="st">'same-origin'</span>;
+    opts.headers = Object.assign({}, options.headers || {});
+    <span class="kw">if</span> (accessToken) opts.headers[<span class="st">'Authorization'</span>] = <span class="st">'Bearer '</span> + accessToken;
+    <span class="kw">if</span> (opts.body &amp;&amp; <span class="kw">typeof</span> opts.body === <span class="st">'string'</span> &amp;&amp; !opts.headers[<span class="st">'Content-Type'</span>])
+      opts.headers[<span class="st">'Content-Type'</span>] = <span class="st">'application/json'</span>;
+
+    <span class="kw">let</span> res = <span class="kw">await</span> fetch(url, opts);
+    <span class="kw">if</span> (res.status === 401 &amp;&amp; allowRefresh) {
+      <span class="kw">const</span> ok = <span class="kw">await</span> refreshAccessToken();
+      <span class="kw">if</span> (ok) <span class="kw">return</span> apiFetch(url, options, <span class="kw">false</span>);
+    }
+    <span class="kw">return</span> res;
+  }
+
+  window.Api = { fetch: apiFetch, refresh: refreshAccessToken, setAccessToken, getAccessToken, clearAccessToken };
+})();</pre>
+  <ul>
+    <li><b>accessToken</b> חי רק במשתנה JS – נעלם ברענון דף. לא localStorage, לא cookie.</li>
+    <li><b>refresh</b> דרך cookie HttpOnly – הדפדפן שולח אותו אוטומטית ל-<code>/auth/refresh</code>.</li>
+    <li><b>401 → refresh פעם אחת → ניסיון חוזר</b>. אם גם זה נכשל – מחזיר 401 ל-UI.</li>
+    <li><b>refreshInFlight</b> – מונע מרוץ של שני refresh במקביל.</li>
+  </ul>
+  <p>בדפים: <code>login.html</code> שולח <code>/auth/login</code>, שומר token בזיכרון ועובר ל-<code>dashboard.html</code>. <code>dashboard.html</code> קורא <code>/auth/me</code>; אם 401 – <code>Api.fetch</code> מנסה refresh אוטומטית. <code>register.html</code> שולח <code>/auth/register</code> ואז מעביר ל-login.</p>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="topic" id="s13">
+  <h2>13. התחברות עם Google / GitHub – איך זה עובד</h2>
+  <p>בפרויקט הנוכחי ההתחברות היא עם שם משתמש וסיסמה. הנה הרעיון של התחברות עם ספק חיצוני (OAuth 2.0 / OpenID Connect), ואיך זה משתלב בשרת ASP.NET Core.</p>
+
+  <h3>13.1 הרעיון הכללי – Authorization Code Flow</h3>
+  <ol class="steps">
+    <li>המשתמש לוחץ "התחבר עם Google" – הדפדפן מנותב ל-Google (עם <code>client_id</code>, <code>redirect_uri</code>, <code>scope</code>, <code>state</code>).</li>
+    <li>Google מציג מסך הסכמה; המשתמש מאשר.</li>
+    <li>Google מפנה חזרה ל-<code>redirect_uri</code> שלנו עם <code>code</code> ו-<code>state</code>.</li>
+    <li>השרת שלנו שולח את ה-<code>code</code> ל-Google (עם <code>client_secret</code>) ומקבל <code>access_token</code> (ו-<code>id_token</code> ב-Google).</li>
+    <li>השרת קורא את פרטי המשתמש (למשל email/מזהה) ובודק אם קיים משתמש מקומי.</li>
+    <li>אם כן – מתחברים; אם לא – יוצרים משתמש חדש (או מבקשים השלמה).</li>
+    <li>השרת מנפיק <b>את ה-JWT שלנו</b> ואת ה-refresh cookie – בדיוק כמו ב-login רגיל.</li>
+  </ol>
+
+  <div class="svgbox">
+  <svg viewBox="0 0 900 230" width="100%" height="230" role="img" aria-label="OAuth flow">
+    <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2d5bd7"/></marker></defs>
+    <rect x="20" y="20" width="150" height="50" rx="8" fill="#e8eefc" stroke="#2d5bd7"/><text x="95" y="50" text-anchor="middle" font-size="13">דפדפן</text>
+    <rect x="375" y="20" width="150" height="50" rx="8" fill="#fff" stroke="#2d5bd7"/><text x="450" y="50" text-anchor="middle" font-size="13">השרת שלנו</text>
+    <rect x="730" y="20" width="150" height="50" rx="8" fill="#fdf3d8" stroke="#9a6a00"/><text x="805" y="50" text-anchor="middle" font-size="13">Google / GitHub</text>
+    <line x1="170" y1="45" x2="370" y2="45" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar3)"/>
+    <text x="270" y="38" text-anchor="middle" font-size="11" fill="#5b6478">1. בקשת התחברות</text>
+    <line x1="525" y1="45" x2="725" y2="45" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar3)"/>
+    <text x="625" y="38" text-anchor="middle" font-size="11" fill="#5b6478">2. redirect + state</text>
+    <line x1="730" y1="150" x2="530" y2="150" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar3)"/>
+    <text x="630" y="143" text-anchor="middle" font-size="11" fill="#5b6478">3. code + state</text>
+    <line x1="525" y1="185" x2="725" y2="185" stroke="#2d5bd7" stroke-width="2" marker-end="url(#ar3)"/>
+    <text x="625" y="178" text-anchor="middle" font-size="11" fill="#5b6478">4. code + secret → token</text>
+    <line x1="375" y1="215" x2="175" y2="215" stroke="#1f7a4d" stroke-width="2" marker-end="url(#ar3)"/>
+    <text x="275" y="208" text-anchor="middle" font-size="11" fill="#1f7a4d">5. JWT שלנו + refresh cookie</text>
+  </svg>
+  </div>
+
+  <h3>13.2 Google מול GitHub – הבדלים</h3>
+  <table>
+    <tr><th></th><th>Google</th><th>GitHub</th></tr>
+    <tr><td>פרוטוקול</td><td>OpenID Connect (מעל OAuth 2.0)</td><td>OAuth 2.0 (ללא OIDC מלא)</td></tr>
+    <tr><td>מה מקבלים</td><td><code>id_token</code> (JWT חתום) + access token</td><td>access token; פרטי משתמש דרך API</td></tr>
+    <tr><td>חבילה ב-.NET</td><td><code>Microsoft.AspNetCore.Authentication.Google</code></td><td>חבילת קהילה <code>AspNet.Security.OAuth.GitHub</code> (לבדוק את שם החבילה והגרסה)</td></tr>
+    <tr><td>רישום אפליקציה</td><td>Google Cloud Console → Credentials → OAuth client ID</td><td>GitHub → Settings → Developer settings → OAuth Apps</td></tr>
+  </table>
+
+  <h3>13.3 איך זה נראה ב-ASP.NET Core (רעיוני)</h3>
+  <pre><span class="cm">// Program.cs / ServiceCollectionExtensions – רעיון, לא קוד בפרויקט</span>
+builder.Services.AddAuthentication()
+    .AddGoogle(options =&gt;
+    {
+        options.ClientId = builder.Configuration[<span class="st">"Authentication:Google:ClientId"</span>];
+        options.ClientSecret = builder.Configuration[<span class="st">"Authentication:Google:ClientSecret"</span>];
+    });
+<span class="cm">// GitHub (חבילת קהילה – לבדוק את ה-API המדויק):</span>
+<span class="cm">// .AddGitHub(options =&gt; { options.ClientId = ...; options.ClientSecret = ...; });</span></pre>
+  <ul>
+    <li>ה-<code>ClientId</code> וה-<code>ClientSecret</code> נשמרים ב-user-secrets / משתני סביבה – <b>לא</b> ב-appsettings.</li>
+    <li>ה-<code>redirect_uri</code> חייב להיות רשום אצל הספק, למשל <code>https://localhost:7108/signin-google</code>.</li>
+    <li>ה-middleware של הספק מטפל ב-<code>/signin-google</code> (או <code>/signin-github</code>) ובונה <code>ExternalLoginInfo</code>.</li>
+    <li>אחרי ה-callback: מוצאים/יוצרים משתמש מקומי, ואז מנפיקים את ה-JWT שלנו עם <code>TokenService.CreateAccessToken(user)</code> – בדיוק כמו ב-login.</li>
+    <li><code>state</code> – פרמטר אקראי שהשרת שולח ומוודא בחזרה – הגנה מפני CSRF על תהליך ההתחברות.</li>
+  </ul>
+
+  <div class="callout c-warn">
+    <b>מה חייבים לבדוק לפני מימוש</b>
+    <ul>
+      <li>שם החבילה המדויק והגרסה התואמת ל-<code>net10.0</code> (במיוחד ל-GitHub).</li>
+      <li>שמות ה-configuration keys שה-middleware מצפה להם.</li>
+      <li>איך למפות משתמש חיצוני למשתמש מקומי (שדה <code>ExternalProvider</code> + <code>ExternalId</code> ב-User, או שדה נפרד).</li>
+      <li>מה קורה אם email חיצוני מתנגש עם משתמש קיים – לא למזג אוטומטית בלי אימות.</li>
+    </ul>
+  </div>
+
+  <div class="callout c-info">
+    <b>הערה על רשת מסוננת</b>
+    תהליך OAuth דורש שהדפדפן יגיע ל-Google/GitHub. בסביבה מסוננת (נטפרי/אתרוג/נתיב) ייתכן שהדומיין חסום או דורש אישור – זה תלוי במדיניות הסינון, ולא משהו שהשרת יכול לעקוף.
+  </div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="topic" id="s14">
+  <h2>14. שאלות חזרה</h2>
+  <details>
+    <summary>למה UseAuthentication חייב לבוא לפני UseAuthorization?</summary>
+    <p>כי Authorization בודק את <code>HttpContext.User</code>. אם Authentication לא רץ קודם – אין משתמש, וכל policy נכשל.</p>
+  </details>
+  <details>
+    <summary>מה קורה אם מישהו שולח role=admin בגוף בקשת register?</summary>
+    <p>כלום – <code>RegisterRequest</code> לא מכיל Role, והשרת קובע <code>UserRole.User</code> בעצמו.</p>
+  </details>
+  <details>
+    <summary>למה שומרים hash של refresh token ולא את הטוקן עצמו?</summary>
+    <p>כדי שגם אם קובץ <code>refresh-tokens.json</code> נחשף – לא ניתן להשתמש בטוקנים. ה-plain token קיים רק ב-cookie.</p>
+  </details>
+  <details>
+    <summary>מה ההבדל בין 401 ל-403?</summary>
+    <p>401 = לא מאומת (אין טוקן תקין). 403 = מאומת אבל אין הרשאה (למשל clearance נמוך מדי).</p>
+  </details>
+  <details>
+    <summary>למה ה-store הוא Singleton?</summary>
+    <p>כי ה-<code>SemaphoreSlim</code> חייב להיות משותף לכל הבקשות – אחרת אין הגנה מפני כתיבה מקבילה.</p>
+  </details>
+  <details>
+    <summary>מה עושה logout בפועל?</summary>
+    <p>מבטל את רשומת ה-refresh token בשרת (<code>RevokedAtUtc</code>) ומוחק את ה-cookie. ה-access token נשאר תקף עד 15 דקות אבל הלקוח מוחק אותו מהזיכרון.</p>
+  </details>
+  <details>
+    <summary>למה Admin עובר את ClearanceLevel2 גם אם clearance_level שלו נמוך?</summary>
+    <p>כי ב-<code>ClearanceAuthorizationHandler</code> יש בדיקה ראשונה: אם role=admin – <code>Succeed</code> מיד.</p>
+  </details>
+</section>
+
+</main>
+</div>
+
+<footer>
+  מסמך לימוד פנימי לפרויקט SweetBakery – נבנה מתוך קוד הפרויקט. אין לערוך קוד לפי מסמך זה בלי אישור.
+</footer>
+
+</body>
+</html>

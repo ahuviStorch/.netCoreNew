@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>לוח בקרה</title>
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <!--
+    עמוד מוגן.
+    בטעינה – מנסים GET /auth/me. אם ה-API מחזיר 401, ה-UI מנסה refresh פעם אחת
+    (על-ידי Api.fetch) ואם עדיין כישלון – מחזיר ל-login.
+    GET /auth/me מומש ב-STEP 6 ומחזיר את פרטי המשתמש המחובר.
+  -->
+  <main class="dashboard">
+    <h1>לוח בקרה</h1>
+
+    <p id="status" class="muted">טוען פרטי משתמש…</p>
+
+    <dl id="userInfo" style="display:none">
+      <dt>שם משתמש</dt><dd id="infoUserName"></dd>
+      <dt>תפקיד</dt><dd id="infoRole"></dd>
+      <dt>רמת הרשאה</dt><dd id="infoClearance"></dd>
+      <dt>מזהה</dt><dd id="infoId"></dd>
+    </dl>
+
+    <button type="button" class="logout" id="logoutBtn" style="display:none">יציאה</button>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>
+    (function () {
+      const statusEl = document.getElementById('status');
+      const infoEl = document.getElementById('userInfo');
+      const button = document.getElementById('logoutBtn');
+
+      /** מציג את פרטי המשתמש. */
+      function renderUser(user) {
+        document.getElementById('infoUserName').textContent = user.userName || '';
+        document.getElementById('infoRole').textContent = user.role || '';
+        document.getElementById('infoClearance').textContent = user.clearanceLevel;
+        document.getElementById('infoId').textContent = user.id || '';
+        userInfoShow();
+      }
+
+      function userInfoShow() {
+        infoEl.style.display = 'grid';
+        button.style.display = 'block';
+        statusEl.style.display = 'none';
+      }
+
+      /** מחזיר למסך התחברות. */
+      function goToLogin() {
+        window.location.replace('/login.html');
+      }
+
+      /** טוען את המשתמש. Api.fetch מטפל ב-refresh אוטומטית על 401. */
+      async function loadUser() {
+        try {
+          const res = await Api.fetch('/auth/me');
+          if (!res.ok) {
+            goToLogin();
+            return;
+          }
+          const user = await res.json();
+          renderUser(user);
+        } catch (err) {
+          goToLogin();
+        }
+      }
+
+      button.addEventListener('click', async function () {
+        button.disabled = true;
+        try {
+          // POST /auth/logout – השרת ינקה את ה-cookie של ה-refresh ויבטל את הטוקן.
+          await Api.fetch('/auth/logout', { method: 'POST', body: '{}' });
+        } catch (_) {
+          // התעלמות – בכל מקרה ממשיכים ל-login
+        }
+        Api.clearAccessToken();
+        goToLogin();
+      });
+
+      // אם חזרנו מדף ההתחברות – אין לנו אסימון בזיכרון, אבל ייתכן שיש cookie.
+      // לכן קודם מנסים /auth/me (ישלח בלי Authorization), ואם 401 – Api.fetch
+      // ינסה refresh. זה בדיוק מסלול "רענון דף".
+      loadUser();
+    })();
+  </script>
+</body>
+</html>

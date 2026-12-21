@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SweetBakery.Interfaces;
 using SweetBakery.Models;
+using SweetBakery.Security;
 
 namespace SweetBakery.Controllers;
 
@@ -16,6 +18,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Policy = AppPolicies.ClearanceLevel1)]
     public IActionResult GetAll()
     {
         var products = _productService.GetAll();
@@ -24,6 +27,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [Authorize(Policy = AppPolicies.ClearanceLevel1)]
     public IActionResult GetById(int id)
     {
         var product = _productService.GetById(id);
@@ -37,6 +41,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet("category/{category}")]
+    [Authorize(Policy = AppPolicies.ClearanceLevel1)]
     public IActionResult GetByCategory(string category)
     {
         var products = _productService.GetByCategory(category);
@@ -45,6 +50,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = AppPolicies.Agent)]
     public IActionResult Add(Product product)
     {
         if (!IsValidProduct(product))
@@ -62,6 +68,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Policy = AppPolicies.Agent)]
     public IActionResult Update(int id, Product product)
     {
         if (!IsValidProduct(product))
@@ -80,6 +87,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = AppPolicies.Admin)]
     public IActionResult Delete(int id)
     {
         bool deleted = _productService.Delete(id);

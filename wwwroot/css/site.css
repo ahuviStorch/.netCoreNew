@@ -1,0 +1,81 @@
+/* עיצוב בסיסי – ללא תלות ב-CDN. עברית עם כיוון RTL כברירת מחדל. */
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  direction: rtl;
+  background: #f6f6f6;
+  color: #222;
+  margin: 0;
+  padding: 24px;
+}
+
+main {
+  max-width: 420px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+main.dashboard {
+  max-width: 640px;
+}
+
+h1 { margin-top: 0; font-size: 1.4rem; }
+
+label {
+  display: block;
+  margin: 12px 0 4px;
+  font-size: 0.9rem;
+}
+
+input[type=text], input[type=password] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  direction: ltr; /* שמות משתמש וסיסמאות לועזיים */
+  font-family: inherit;
+}
+
+button {
+  margin-top: 16px;
+  width: 100%;
+  padding: 10px;
+  background: #2d6cdf;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+button:hover { background: #2457b3; }
+button:disabled { background: #999; cursor: not-allowed; }
+
+.error {
+  margin-top: 12px;
+  color: #b00020;
+  min-height: 1.2em;
+  font-size: 0.9rem;
+}
+
+.muted { color: #666; font-size: 0.85rem; }
+
+.nav {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.nav a { color: #2d6cdf; text-decoration: none; }
+
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; }
+dt { font-weight: 600; }
+dd { margin: 0; direction: ltr; text-align: left; }
+
+.logout { margin-top: 24px; background: #b00020; }
+.logout:hover { background: #8c0019; }

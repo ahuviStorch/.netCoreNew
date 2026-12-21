@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>הרשמה</title>
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <!--
+    טופס הרשמה.
+    שים לב: אין כאן בחירת תפקיד או רמת הרשאה – השרת קובע אותם.
+    (ראה STEP 6: "השרת קובע את רמת ההרשאה; אסור לסמוך על ה-body".)
+  -->
+  <main>
+    <h1>הרשמה</h1>
+
+    <form id="registerForm" novalidate>
+      <label for="username">שם משתמש</label>
+      <input type="text" id="username" name="username" autocomplete="username" required>
+
+      <label for="password">סיסמה</label>
+      <input type="password" id="password" name="password" autocomplete="new-password" required>
+
+      <label for="confirm">אימות סיסמה</label>
+      <input type="password" id="confirm" name="confirm" autocomplete="new-password" required>
+
+      <button type="submit" id="submitBtn">הרשמה</button>
+      <p class="error" id="error"></p>
+    </form>
+
+    <p class="nav">יש לך חשבון? <a href="/login.html">התחברות</a></p>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('registerForm');
+      const errorEl = document.getElementById('error');
+      const btn = document.getElementById('submitBtn');
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        errorEl.textContent = '';
+
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const confirm = document.getElementById('confirm').value;
+
+        // בדיקה קוסמטית בלבד – השרת חייב לבדוק שוב.
+        if (!username || !password) {
+          errorEl.textContent = 'נא למלא שם משתמש וסיסמה.';
+          return;
+        }
+        if (password !== confirm) {
+          errorEl.textContent = 'הסיסמאות אינן זהות.';
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          const res = await Api.fetch('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({ userName: username, password: password })
+          }, false); // אין טעם ב-refresh כאן
+
+          if (res.ok) {
+            // לא מתחברים אוטומטית – המשתמש ממשיך לטופס ההתחברות.
+            window.location.replace('/login.html?registered=1');
+            return;
+          }
+
+          if (res.status === 400) {
+            errorEl.textContent = 'שם משתמש לא תקין או כבר קיים.';
+          } else {
+            errorEl.textContent = 'שגיאה בהרשמה (' + res.status + ').';
+          }
+        } catch (err) {
+          errorEl.textContent = 'שגיאת רשת – נסה שוב.';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
