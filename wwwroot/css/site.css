@@ -77,5 +77,5 @@ dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; }
 dt { font-weight: 600; }
 dd { margin: 0; direction: ltr; text-align: left; }
 
-.logout { margin-top: 24px; background: #b00020; }
+.logout { margin-top: 24px; background: #8c0089; }
 .logout:hover { background: #8c0019; }
